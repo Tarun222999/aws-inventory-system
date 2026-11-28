@@ -42,6 +42,16 @@ locals {
       }
     },
     {
+      Sid    = "UseOnlyExistingDatabaseConfigurationGroups"
+      Effect = "Allow"
+      Action = "rds:CreateDBInstance"
+      Resource = [
+        "arn:aws:rds:ap-south-1:992382645171:pg:order-platform-phase5-postgres16",
+        "arn:aws:rds:ap-south-1:992382645171:subgrp:order-platform-phase5-db-subnet-group",
+        "arn:aws:rds:ap-south-1:992382645171:og:default:postgres-16"
+      ]
+    },
+    {
       Sid      = "MaintainOnlyLearningDatabase"
       Effect   = "Allow"
       Action   = ["rds:DeleteDBInstance", "rds:StopDBInstance", "rds:AddTagsToResource", "rds:RemoveTagsFromResource"]

@@ -109,7 +109,21 @@ export function validateRuntimeDestroy(plan, confirmation) {
       "deferred destroy actions",
     );
   check(
-    (plan.checks ?? []).every(({ status }) => status === "pass"),
+    Array.isArray(plan.checks ?? []) &&
+      (plan.checks ?? []).every(
+        (item) =>
+          item.status === "pass" ||
+          (item.status === "unknown" &&
+            item.address?.kind === "var" &&
+            [
+              "app_image_digest",
+              "operations_email",
+              "service_desired_count",
+            ].includes(item.address?.name) &&
+            (!item.instances ||
+              (Array.isArray(item.instances) &&
+                item.instances.every(({ status }) => status === "unknown")))),
+      ),
     "destroy plan checks",
   );
   const prior = stateResources(plan.prior_state ?? {});

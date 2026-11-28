@@ -111,6 +111,37 @@ test("refuses destruction without explicit database deletion authorization", () 
     /explicit disposable/,
   );
 });
+
+test("accepts known destroy-time unknown variable checks", () => {
+  const { plan } = destroyFixture(true);
+  plan.checks = [
+    "app_image_digest",
+    "operations_email",
+    "service_desired_count",
+  ].map((name) => ({ status: "unknown", address: { kind: "var", name } }));
+  assert.equal(validateRuntimeDestroy(plan, true), 2);
+});
+for (const item of [
+  { status: "fail", address: { kind: "var", name: "app_image_digest" } },
+  { status: "unknown", address: { kind: "var", name: "other" } },
+  {
+    status: "unknown",
+    address: { kind: "resource", name: "app_image_digest" },
+  },
+  {
+    status: "unknown",
+    address: { kind: "var", name: "app_image_digest" },
+    instances: [{ status: "fail" }],
+  },
+])
+  test(`rejects unreviewed destroy check ${JSON.stringify(item)}`, () => {
+    const { plan } = destroyFixture(true);
+    plan.checks = [item];
+    assert.throws(
+      () => validateRuntimeDestroy(plan, true),
+      /destroy plan checks/,
+    );
+  });
 for (const [label, mutate] of Object.entries({
   "retained bucket": ({ plan }) => {
     plan.prior_state.values.root_module.resources.push({
