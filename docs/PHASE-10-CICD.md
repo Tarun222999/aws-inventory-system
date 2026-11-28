@@ -1,5 +1,29 @@
 # Phase 10 — CI/CD and production readiness
 
+## Demo failure cleanup and repair — 2026-11-28
+
+Failed demo 46165557352 created an ALB and runtime resources but RDS creation
+was denied for the existing parameter group. Automatic cleanup rejected three
+unknown destroy-time variable checks. Administrator removed the disposable ALB,
+target group and four runtime log groups. Learner applied an independently
+reviewed saved destroy plan deleting only the temporary API DNS record; runtime
+Terraform state is empty. AWS read checks show no RDS/ALB/target group/runtime
+logs/project ENIs, zero ECS services/tasks, no matching RDS snapshots/backups,
+and disabled deployed CloudFront. A separate DNS API verification remains open;
+overall retained-resource cleanup remains PARTIAL.
+
+IAM repair applied: exact preexisting parameter group, subnet group and default
+option group ARNs added to rds:CreateDBInstance permissions in Mumbai. Live
+policy inspection confirms the statement. AWS policy simulator returned a
+generic implicit-deny resource type template, so real RDS creation remains an
+untested integration; do not assume the repair is proven by simulation.
+
+Cleanup guard now accepts unknown status only for the three known Terraform
+destroy-time variable checks (app_image_digest, operations_email and
+service_desired_count), while failures and other unknown checks remain rejected.
+47 local cleanup tests passed. These code changes must be reviewed/merged and
+CI passed before deployment; no automatic retry or deployment was performed.
+
 ## Plan-only run blocked by platform lock checksums — 2026-11-28
 
 Main plan-only run 46163824969 passed request validation, scoped OIDC sign-in,

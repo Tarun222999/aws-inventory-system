@@ -1,5 +1,46 @@
 # AWS Learning Project — Cost Safety Checklist
 
+## Failed demo cleanup and scoped IAM repair — 2026-11-28 IST
+
+Learner applied the reviewed saved runtime destroy plan: 0 added, 0 changed,
+1 destroyed (temporary Cloudflare api-origin DNS record). Terraform runtime
+state list is empty. Independent AWS read checks show no ALBs, target groups,
+RDS instances, project RDS snapshots/automated backups, runtime log groups or
+ENIs attached to project runtime security groups; ECS cluster reports zero
+services/running/pending tasks. CloudFront is Deployed/Enabled=false. DNS
+deletion is evidenced by provider apply; an independent DNS API recheck is
+still needed. Runtime cleanup is PARTIAL pending that check and retained-resource
+review; no assertion of full account teardown. No persistent S3 data or images
+were deleted. Retained foundation, IAM, ECR images, private objects and state
+retain small storage/request charges and review December 4 or next session.
+
+Applied approved IAM repair plan SHA256
+7bc109960db4304489116b0033048e062e763422531216ae536a54da50542afe:
+0 added, 1 changed, 0 destroyed. The runtime role's existing policy now also
+allows rds:CreateDBInstance against the exact phase5 parameter/subnet groups
+and default postgres-16 option group, restricted to Mumbai. The original DB
+capacity and network conditions remain in the DB-specific statement. Retrieved
+the live policy and confirmed its added statement. IAM simulation returned a
+generic implicit-deny resource-type template, so a real successful RDS create
+is not yet demonstrated; do not claim full end-to-end permission verification.
+No running resource was created by the IAM apply.
+
+## Failed live demo and emergency load balancer removal — 2026-11-28 IST
+
+Approved demo run 46165557352 failed during RDS creation: runtime deploy role
+was denied rds:CreateDBInstance on the existing phase5 parameter group ARN.
+The workflow's automatic cleanup failed its destroy-plan checks. The project
+ALB order-platform-phase9-api was active and billable, so an administrator
+issued DeleteLoadBalancer for its exact ARN under the approved runtime cleanup.
+Read-only AWS checks subsequently showed no ALBs, no RDS instances, and the
+project ECS cluster at zero services/running/pending tasks. This is VERIFIED
+only for those inspected resources; overall cleanup is NOT VERIFIED. DNS,
+target group, logs, Terraform state, ENIs and all retained resources still need
+review/reconciliation. Do not retry deployment until cleanup is verified and
+IAM plus cleanup guards are repaired. Existing retained foundation, images,
+private objects and state remain intentionally retained under their existing
+small storage/request costs and December 4-or-next-session review date.
+
 ## Runtime plan-only run failed safely at provider validation — 2026-11-28 IST
 
 Run 46163824969 authenticated to the scoped planning role, verified the retained
