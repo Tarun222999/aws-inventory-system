@@ -16,6 +16,12 @@ variable "owner" {
   default     = "Tarun222999"
 }
 
+variable "frontend_enabled" {
+  description = "Enable the existing CloudFront frontend only during an approved demo window."
+  type        = bool
+  default     = false
+}
+
 
 variable "cloudflare_zone_id" {
   type    = string

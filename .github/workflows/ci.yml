@@ -71,6 +71,12 @@ jobs:
           scripts/validate-runtime-plan.test.mjs scripts/verify-runtime-tasks.test.mjs
           scripts/runtime-migration.test.mjs scripts/validate-runtime-activation.test.mjs
           scripts/runtime-health.test.mjs scripts/runtime-cleanup.test.mjs
+          scripts/validate-frontend-toggle.test.mjs
+          scripts/terraform-plan-input.test.mjs
+
+      - name: Test private frontend planning input
+        shell: pwsh
+        run: ./scripts/test-frontend-planning-input.ps1
 
   integration:
     name: Database integration tests

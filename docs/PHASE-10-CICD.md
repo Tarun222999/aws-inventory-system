@@ -1,5 +1,96 @@
 # Phase 10 — CI/CD and production readiness
 
+## Frontend plan independently reviewed / input guard correction — 2026-11-28
+
+Learner generated frontend-enable-20261128T155326163Z.tfplan. Initial guard
+rejected a CLI input represented as string "true" even though the evaluated
+CloudFront enabled attribute is boolean true. Fixed frontend/bootstrap/activation
+input matching to accept exact typed values or their canonical CLI scalar strings;
+evaluated resource/state values remain strictly typed. Wrong values, truthiness,
+whitespace, coercion of account strings and different capacity remain rejected.
+
+The plan additionally reports informational drift only in the exact origin
+certificate's renewal_eligibility, ELIGIBLE to INELIGIBLE. ARN/domain remain
+unchanged and status remains ISSUED. Certificate action is no-op. Added a narrow
+metadata exception for only that field on this exact issued certificate, requiring
+unchanged other fields and no planned certificate update; all other drift stays
+blocked. Reviewed against AWS CertificateDetail metadata semantics.
+
+Decoded the existing binary plan privately with aws-learning, confirmed its JSON
+matches the helper's saved JSON exactly, and independently validated one update:
+aws_cloudfront_distribution.frontend.enabled false to true, with no other
+managed changes. Binary SHA256:
+b8fc4ecafff20c2ab23ab2b1cade065729661e5589427ef368abc7c7fa921c0c.
+All 290 protection tests passed, including CLI scalar representations, typed
+resource boundaries and certificate metadata exception negatives. No apply,
+workflow dispatch or resource mutation occurred. This is plan verification, not
+live launch authorization. Merge the guard fixes before using runtime Actions;
+refresh plan/cost/inventory checks and confirm a bounded demo/cleanup window
+before applying anything. Keep all raw plan/state JSON private.
+
+## Supervised frontend video-demo preparation — 2026-11-28
+
+Repeated malformed-input retry: confirmed current/legacy Cloudflare token
+formats and added explicit -TokenFromClipboard input as a terminal-paste
+workaround. It waits for the user to copy the secret after launching the command,
+reads it only in the user's opted-in process and never prints its contents.
+Format errors expose only character-category counts. No real clipboard/token
+is read by agent-side tests and no authentication/resource mutation is attempted
+during authoring. The actual cause remains unconfirmed until private input is
+accepted; do not assume that a new token is required.
+
+Plan retry note: learner's first plan failed with an invalid Cloudflare
+Authorization header value after successful provider initialization. Helper
+now trims surrounding token whitespace, rejects embedded/control/non-ASCII
+characters and pasted header/command text, then verifies DNS read access before
+Terraform starts. Ten isolated PowerShell checks passed with mocked AWS, HTTP
+and Terraform commands, including hidden input, normalization, malformed input,
+denied access, sanitized errors and environment restoration. No real token was
+read or printed by the tests; no account API or apply was executed by them.
+
+Validation: 262 deployment-protection tests passed (23 frontend toggle tests),
+targeted lint/format and CI Actionlint passed, data-root Terraform validation
+passed, and the PowerShell plan helper passed parse-only syntax validation.
+The helper itself has not run a real plan because the local Cloudflare token
+is unavailable; no live provider-plan compatibility claim is made.
+
+Learner agreed to prepare the frontend build and enable/disable plans for a
+supervised video release after PR #4 merged as f6501101c6dd5914bf5aa66806665e9a9d494282.
+The current frontend and root dependency files have no tracked differences from
+the tested backend source fe49fea45ab98648c8e75cf40f7be1602f1accbb. Built production
+frontend with VITE_API_BASE_URL=/api and staged three files/216,737 bytes under
+.artifacts/video-frontend/f6501101c6dd/site with SHA256SUMS and release metadata.
+The build source commit and backend source commit are distinct and recorded;
+source equivalence is not a claim that both came from the same CI artifact.
+
+Downloaded the three existing private S3 frontend objects read-only and compared
+their SHA256 values with this build: JS, CSS and index.html all match exactly.
+No frontend upload, overwrite, backup or deletion is needed for this demo while
+these hashes remain valid. No object was changed. Standard existing S3 read
+request costs apply; no new storage was created in AWS.
+
+Added data-root frontend_enabled boolean, default false, and connected it to
+the existing distribution. No Terraform ownership/state migration or new IAM
+access was introduced. validate-frontend-toggle.mjs allows only this distribution's
+enabled flag to change, rejects other managed changes/drift/imports/replacements,
+and permits only selected read-only CloudFront summaries to become unknown.
+The installed provider schema was inspected; origin/security/cache configuration
+must remain identical. Data-root validation passes. Guard tests cover retained
+buckets/queues, account/Region, WAF/TLS/origins, unknown values and no-op disable.
+
+No actual enable/disable Terraform plan or apply was performed. Local planning
+requires a Cloudflare read token not available in this process; the GitHub secret
+cannot be retrieved as plaintext. Use the secure plan-only PowerShell command
+in PHASE-10-VIDEO-DEMO.md: scripts/plan-frontend-toggle.ps1 prompts securely,
+checks the account, generates/validates a plan and reports its fingerprint,
+without applying. Generate a disable plan only after enable has been
+applied, against current state; a pre-enable saved disable plan is stale/invalid.
+Fresh subscription/pricing/runtime inventory, bounded cost/deletion approval,
+backend Actions plan/rehearsal and browser verification are still required.
+No workflow dispatch or AWS mutation occurred during this preparation. The
+provider-schema command initially failed with the default AWS identity; retry
+with the explicit aws-learning profile succeeded. Only read calls were made.
+
 ## Deployment held for frontend completion — 2026-11-28
 
 Learner requested deployment preparation, then explicitly selected waiting for

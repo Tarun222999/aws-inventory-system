@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { terraformInputMatches } from "./terraform-plan-input.mjs";
 
 const account = "992382645171";
 const region = "ap-south-1";
@@ -91,7 +92,10 @@ export function validateRuntimeActivation(plan, state, digest) {
     enable_report_schedule: false,
   };
   for (const [name, value] of Object.entries(variables))
-    check(plan.variables?.[name]?.value === value, "activation variables");
+    check(
+      terraformInputMatches(plan.variables?.[name]?.value, value),
+      "activation variables",
+    );
   for (const outputs of [
     state?.values?.outputs,
     plan.prior_state?.values?.outputs,

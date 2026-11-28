@@ -449,6 +449,19 @@ infrastructure/
 
 ## Phase 10 — CI/CD and production review
 
+### Supervised video-demo release — November 28, 2026
+
+Learner selected a complete app demo for a video. For this supervised release,
+backend delivery remains in GitHub Actions, while the existing frontend is
+verified/published manually and its CloudFront enable/disable changes stay in
+the human-managed data Terraform root. No distribution state handoff or broader
+workflow permissions are required for this demo. Keep frontend_enabled=false
+by default. Review a fresh enable plan, cost/time/deletion window and cleanup
+before launch; disable CloudFront and verify deployment before backend cleanup.
+Retain private frontend objects under the existing retention approval. Automated
+frontend artifact promotion and delivery remain later Phase 10 work; recording
+the demo alone does not satisfy the full phase exit criteria.
+
 ### Agreed delivery boundary — November 27, 2026
 
 GitHub Actions owns the full delivery path: select the verified ECR digest,

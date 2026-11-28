@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { terraformInputMatches } from "./terraform-plan-input.mjs";
 
 const account = "992382645171";
 const region = "ap-south-1";
@@ -108,7 +109,7 @@ export function validateRuntimePlan(plan, expectedDigest) {
   };
   for (const [name, value] of Object.entries(expectedVariables)) {
     requireValue(
-      plan.variables?.[name]?.value === value,
+      terraformInputMatches(plan.variables?.[name]?.value, value),
       `Unexpected or missing variable: ${name}`,
     );
   }
