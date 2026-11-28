@@ -600,6 +600,16 @@ test("rejects malformed request/plan without including sensitive values in error
   );
 });
 
+test("accepts canonical CLI strings but keeps resource capacity strictly numeric", () => {
+  const plan = fixture();
+  plan.variables.service_desired_count.value = "0";
+  plan.variables.enable_operations.value = "false";
+  plan.variables.enable_report_schedule.value = "false";
+  assert.equal(validateRuntimePlan(plan, digest).deferredContainers, 4);
+  after(plan, "aws_ecs_service.api").desired_count = "0";
+  assert.throws(() => validateRuntimePlan(plan, digest));
+});
+
 test("CLI handles valid plans and suppresses invalid JSON contents", async (t) => {
   const parent = await realpath(tmpdir());
   const prefix = "order-platform-plan-policy-";

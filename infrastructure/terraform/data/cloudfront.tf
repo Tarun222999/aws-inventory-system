@@ -1,5 +1,5 @@
 resource "aws_cloudfront_distribution" "frontend" {
-  enabled             = false
+  enabled             = var.frontend_enabled
   is_ipv6_enabled     = true
   default_root_object = "index.html"
   aliases             = ["stockroom.tarunapps.com"]

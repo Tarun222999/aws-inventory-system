@@ -258,3 +258,15 @@ test("permits data reads and unchanged outputs", () => {
   };
   assert.equal(validateRuntimeActivation(plan, state, digest), 3);
 });
+
+test("accepts canonical CLI strings but keeps activated capacity strictly numeric", () => {
+  const { plan, state } = fixture();
+  plan.variables.service_desired_count.value = "1";
+  plan.variables.enable_operations.value = "false";
+  plan.variables.enable_report_schedule.value = "false";
+  assert.equal(validateRuntimeActivation(plan, state, digest), 3);
+  plan.resource_changes.find(
+    ({ address }) => address === "aws_ecs_service.api",
+  ).change.after.desired_count = "1";
+  assert.throws(() => validateRuntimeActivation(plan, state, digest));
+});

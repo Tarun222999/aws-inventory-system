@@ -1,5 +1,60 @@
 # AWS Learning Project — Cost Safety Checklist
 
+## Frontend enable plan review, no apply — 2026-11-28 IST
+
+Reviewed the learner-generated frontend enable plan. Corrected a guard bug for
+Terraform CLI inputs represented as strings; resource values remain strictly
+typed. Explicitly reviewed only origin-certificate renewal eligibility metadata
+drift (ISSUED unchanged, no planned cert update). Exact binary JSON was decoded
+read-only and matched the saved JSON. The plan has zero adds, one update to
+CloudFront EY6998IJC3CMS enabled false-to-true, and zero destroys. SHA256:
+b8fc4ecafff20c2ab23ab2b1cade065729661e5589427ef368abc7c7fa921c0c.
+No apply, live workflow dispatch, frontend enablement or resource mutation was
+performed by the review. Backend guards need the same canonical-input fix merged
+before Actions. Actual resource/price/subscription checks and a new bounded
+demo/disposable-data/cleanup approval remain required before launch. Prior
+retained costs, December 4-or-next-session review and overall PARTIAL status
+remain unchanged; no fresh full inventory verification is claimed.
+
+## Frontend plan input failure — 2026-11-28 IST
+
+Learner's plan initialized successfully but failed on Cloudflare DNS reads with
+invalid Authorization header field value. The helper stopped before any apply;
+no live frontend enablement is authorized or inferred. Added token whitespace
+normalization, local single-line character validation and a read-only DNS access
+preflight with sanitized errors. This authoring step does not contact AWS or
+Cloudflare account APIs. Previous runtime/retention evidence remains unchanged;
+overall PARTIAL, with no fresh inventory verification. Retry generates a fresh
+plan; failed/partial saved plans must not be applied.
+
+## Video-demo frontend preparation — 2026-11-28 IST
+
+Learner approved a supervised frontend release approach for recording the app.
+Backend stays in Actions; CloudFront remains human-managed in the existing data
+Terraform root with a false-by-default frontend_enabled variable. No resource
+ownership transfer, IAM expansion, workflow dispatch, AWS update or object write
+was performed. Local build produced three files totaling 216,737 bytes, and
+read-only S3 downloads verified all three retained frontend objects match its
+SHA256 values. No new frontend upload/storage is needed while hashes match.
+Standard existing S3 read request costs apply; downloaded files are local only.
+Terraform validation and local plan-policy tests do not authorize an apply.
+
+Actual enable/disable plans remain ungenerated because this process lacks the
+Cloudflare read-only planning token. A provider-schema inspection used read-only
+backend access with the verified aws-learning profile after a default-profile
+STS authentication failure. No resource mutation resulted. Runtime absence was
+not newly re-verified during this build step; the prior scoped preflight and
+overall PARTIAL retention status remain the evidence on record. Retained
+foundation/images/private objects/state retain their existing residual costs
+and December 4-or-next-session review date.
+
+Before live work, refresh account/Region/runtime inventory, CloudFront/WAF
+subscription and pricing, exact plans, demo duration and disposable DB deletion
+approval. Enable the frontend only after backend health; disable CloudFront and
+wait for Deployed/Enabled=false before invoking backend cleanup. Verify runtime
+absence and retained resources at session close. No live runtime approval is
+created by this preparation checkpoint.
+
 ## Deployment preparation / frontend hold — 2026-11-28 IST
 
 Learner chose to wait for frontend completion rather than start a backend-only
