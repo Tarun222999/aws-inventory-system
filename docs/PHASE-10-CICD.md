@@ -1,5 +1,24 @@
 # Phase 10 — CI/CD and production readiness
 
+## Plan-only run blocked by platform lock checksums — 2026-11-28
+
+Main plan-only run 46163824969 passed request validation, scoped OIDC sign-in,
+ECR digest/tag verification and runtime backend/provider initialization. Plan
+generation failed before resource changes: Linux cached AWS 6.67.0 and Cloudflare
+5.28.1 packages did not match the unpacked package checksums in the committed
+Windows-generated lock file. Init warned that readonly mode could not update
+the lock. Deploy job was skipped; no apply, migrations or runtime start occurred.
+
+Regenerate runtime provider lock entries with Terraform providers lock for
+linux_amd64 and windows_amd64 against signed origin registry packages, preserving
+selected versions and checksum enforcement. Keep -lockfile=readonly in delivery.
+Add a Linux CI init/validate job with -backend=false and no AWS credentials,
+and require it before production builds. This checks the previously missing
+cross-platform path without reading or modifying AWS state or resources.
+After merge, dispatch a new main plan-only run so it uses the repaired commit;
+retrying the old run would keep its old commit/lock file. Frontend plan approval
+and live cost/time/disposable-data approval remain separate and unapplied.
+
 ## Frontend plan independently reviewed / input guard correction — 2026-11-28
 
 Learner generated frontend-enable-20261128T155326163Z.tfplan. Initial guard

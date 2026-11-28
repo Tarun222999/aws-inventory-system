@@ -1,5 +1,23 @@
 # AWS Learning Project — Cost Safety Checklist
 
+## Runtime plan-only run failed safely at provider validation — 2026-11-28 IST
+
+Run 46163824969 authenticated to the scoped planning role, verified the retained
+ECR digest/tag and initialized runtime state/providers. It failed on Linux versus
+Windows provider checksum verification before generating a usable plan. The
+deployment job was skipped: no resource apply, migration task, service startup,
+frontend enablement or deletion was performed by this run. Ordinary existing
+state/metadata API request charges can apply. This failure is not a fresh full
+inventory verification; prior runtime/retention evidence remains the baseline.
+
+Repair only runtime lock checksums for the existing AWS 6.67.0/Cloudflare 5.28.1
+versions using signed registry packages for Linux and Windows. Add Linux CI
+backend-disabled init/validate with no AWS identity and retain readonly lock
+enforcement. Provider-registry downloads/local checks do not deploy resources.
+Overall retention status remains PARTIAL, with the existing costs and December
+4-or-next-session review unchanged. A new main plan-only run is needed after
+the fix merges; no live cost/deletion approval is granted by the retry work.
+
 ## Frontend enable plan review, no apply — 2026-11-28 IST
 
 Reviewed the learner-generated frontend enable plan. Corrected a guard bug for
