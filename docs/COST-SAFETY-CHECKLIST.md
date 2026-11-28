@@ -1,5 +1,906 @@
 # AWS Learning Project — Cost Safety Checklist
 
+## Deployment preparation / frontend hold — 2026-11-28 IST
+
+Learner chose to wait for frontend completion rather than start a backend-only
+rehearsal. Live deployment stays HELD. Read-only checks verified the intended
+992382645171 administrator SSO identity, ap-south-1 project ECS cluster with
+zero services/running/pending tasks, no regional RDS instances or ALBs, the
+retained e2827669f8a105f8e6f8a34f16bee3ca273889d2b2c5cbf94298c10d439dff51
+ECR image/tag, and us-east-1 CloudFront EY6998IJC3CMS Deployed/Enabled=false.
+No workflow dispatch, AWS write, runtime start, object upload or deletion was
+performed. Runtime inactivity VERIFIED in the inspected scope; overall PARTIAL
+for retained foundation/images/private objects/state. Prior documented residual
+storage/request costs and December 4-or-next-session review remain unchanged.
+Subscription pricing, budgets and the full retained inventory were not refreshed.
+Prepare frontend ownership/artifacts/permissions/cleanup and a new concrete
+cost/time/deletion review before any live launch. Preparing a code PR/CI run
+does not authorize AWS deployment or Terraform state handoff.
+
+## Session 5 local backend-health/recovery authoring checkpoint — 2026-11-28 IST
+
+Authored backend health/order checks and scoped runtime destruction/verification
+for account 992382645171 / ap-south-1. No workflow was dispatched, no AWS account
+API called, no smoke data created and no AWS resource started/changed/deleted
+in this authoring task. All new execution tests use simulated AWS/HTTP/TF
+responses; there is no new live inventory or cleanup verification to record.
+Existing retained foundation/images/private objects/state and their documented
+storage/request costs remain unchanged, with review December 4, 2026 or next
+AWS session sooner. Overall status remains PARTIAL from the previous inventory.
+
+The draft deploy workflow adds a false-by-default disposable DB deletion
+acknowledgment for live runs and attempts full cleanup on failure/cancellation.
+The separate main-only protected cleanup workflow supports successful close-out
+and retries. It stops compute, validates a destroy-only allowlisted plan,
+applies that saved plan and independently checks runtime absence, backups,
+known managed secret references, DNS, logs and ENIs. Retained resources cannot
+be deleted by that plan policy. Failed verification is NOT VERIFIED, never a
+claim that billing has stopped. A fallback RDS stop still retains storage and
+can automatically restart within seven days; inspect its actual result and
+record/review the deadline immediately if ever used.
+
+Successful health verification leaves paid runtime active until cleanup in
+the approved window. Automatic failure recovery is best effort; runner loss,
+forced cancellation, expired credentials, state gaps and missing permissions
+still require manual recovery. Runtime VERIFIED summaries cover the scoped
+runtime, not full retained-resource close-out. A fresh billing/time/deletion
+review, complete frontend scope, code review and a live failure/cleanup rehearsal
+remain required before treating Phase 10 as complete. The 90-minute job timeout
+is not a spending cap. Recovery commands and remaining verification limits are
+documented in PHASE-10-RUNTIME-RECOVERY.md.
+
+## Session 5 local activation-plan checkpoint — 2026-11-28 IST
+
+Authored Terraform activation planning, strict validation and saved-plan apply
+steps in the draft protected workflow. They can run only after migration and
+migration-task cleanup succeed. Guard limits activation to the exact three
+existing services changing desired count from zero to one, with all other
+managed resource values unchanged. No AWS account calls, activation plan,
+apply, workflow dispatch or service startup were performed during authoring;
+tests use fixtures only. Full runtime cleanup, health checks and a fresh
+live-runtime cost/deletion approval remain required before dispatch. Existing
+retention costs/review dates and overall PARTIAL cleanup status are unchanged;
+this checkpoint is not a fresh AWS inventory verification.
+
+## Session 5 local migration-stage checkpoint — 2026-11-28 IST
+
+Authored secret metadata verification, one-off ECS migration execution and
+bounded migration-task cleanup in the draft protected workflow. Execution is
+not authorized by this code change: no workflow dispatch, AWS account call,
+resource creation or migration was performed. Local tests use fake responses.
+The migration request is constrained to one verified project task revision,
+reviewed subnets/app security group, fixed account 992382645171/ap-south-1,
+and zero application service tasks. Cleanup discovers only this run's task
+identity and verifies STOPPED; interrupted runner/lost credentials still need
+external recovery. It does not destroy RDS/ALB or establish full session cleanup.
+Full runtime cleanup automation and a fresh reviewed cost/deletion window are
+still mandatory before live deployment. Existing retention dates/residual
+costs and overall PARTIAL cleanup status are unchanged; no fresh inventory
+verification is claimed.
+
+## Session 5 local post-apply task verification checkpoint — 2026-11-28 IST
+
+Added a protected-job read-only verification step after the draft saved-plan
+apply command. It will inspect exact applied ECS task revisions and check
+images, roles, capacity and resolved container configuration before migrations.
+Local tests use fixtures only. No workflow dispatch, AWS read/write, running
+tasks or paid runtime were performed in this step; no current AWS inventory
+verification is claimed. Existing retained-resource costs/review dates and
+overall PARTIAL cleanup status remain unchanged. Cleanup automation and a
+fresh live-runtime cost approval remain required before dispatching deployment.
+
+## Session 5 local runtime-plan guard checkpoint — 2026-11-28 IST
+
+Added/tested local semantic plan policy and wired it before encrypted plan
+upload and again after protected decryption. Fresh bootstrap only: exact 17
+create-only resources, empty prior runtime, reviewed account/Region/image,
+zero service tasks, private/encrypted micro DB/20 GB, fixed network/roles/DNS
+and disabled operations/reporting. Existing resources/replacements/deletions
+are rejected rather than silently treating retained data as disposable. Later
+activation, rollback/update and destroy need their own reviewed policies.
+73 local protection tests plus lint/format/workflow checks passed. Old saved
+19-create plan remains rejected/held; structural in-memory compatibility check
+does not generate or approve a replacement Terraform plan. No new plan, apply,
+workflow dispatch, account mutation or paid runtime was performed. Current
+retained-resource dates/costs and prior verified-runtime evidence are unchanged;
+overall cleanup PARTIAL. Unknown container fields still require post-apply
+verification before any migration/service task. No live runtime approval active.
+
+## Session 5 IAM apply independently VERIFIED — 2026-11-28 IST
+
+Learner cleared terminal apply summary. Recovered outputs/state and inspected
+AWS directly rather than rerunning apply. Delivery state contains all seven
+approved managed additions plus existing resources/data sources. Both new roles
+exist in account 992382645171. Plan trust is exact immutable repository/main;
+deploy trust is exact repository/learning-runtime plus refs/heads/main and
+sts audience. Plan role has only managed runtime-read attachment and no inline
+policies. Deploy role has only that read attachment and runtime-write inline
+policy. Existing task role retains its previous three inline policies and now
+also has runtime-application, with no old policy removal.
+
+Read actual default managed policy version and both actual inline policy
+documents; canonical structural comparison against approved saved-plan policies
+matched for all three. Role ARNs:
+arn:aws:iam::992382645171:role/order-platform-github-runtime-plan
+arn:aws:iam::992382645171:role/order-platform-github-runtime-deploy.
+No assistant apply, duplicate provisioning or workflow dispatch was performed.
+
+Post-apply read-only checks: ECS zero services/running/pending, no RDS instances
+or ALB, CloudFront Deployed/Enabled=false. IAM-only apply did not start paid
+runtime. IAM apply verification VERIFIED; runtime absence VERIFIED in inspected
+scope. Overall cleanup PARTIAL for intentional retained foundation/images/data
+and new approved IAM setup. New IAM additions have no direct idle fee; retain
+through review December 4 or next AWS session, whichever is sooner. Existing
+S3 state/version/request and ECR storage costs continue; detailed other retained
+resource inventory remains dated November 27, not a full November 28 audit.
+No runtime deployment/cost/deletion window is active. Live GitHub OIDC tests,
+full deployment/cleanup workflows and secret/plan-transfer setup remain pending.
+
+## Session 5 exact seven-addition IAM setup APPROVED — 2026-11-28 IST
+
+Learner explicitly approved the updated runtime-access.tfplan and retention of
+its seven IAM additions until December 4 or next AWS session, whichever is
+sooner. Rechecked unchanged SHA256:
+37E35F66456D06E24E23F52B674C1C2C4A9C11815437BD528F356D0F59FBD750.
+Approval covers only two new GitHub roles, shared read managed policy/two
+attachments, deployer write inline policy and runtime application inline policy
+on the existing task role, in account 992382645171. No existing resource delete,
+runtime apply/start, migration, DNS/CloudFront change, workflow dispatch or
+persistent-data deletion is included. IAM has no direct idle charge; existing
+S3/ECR usage continues. Learner applies this exact delivery-root saved plan.
+Apply outcome and independent IAM verification are pending. No assistant AWS
+mutation performed at this approval checkpoint. Runtime remains off under
+fresh inspected baseline; overall cleanup PARTIAL for intentional retention.
+
+## Session 5 final IAM plan review / approval pending — 2026-11-28 IST
+
+Learner generated runtime-access.tfplan reporting seven creates. Independently
+inspected the exact saved plan and confirmed all seven are IAM additions:
+two GitHub roles, one managed runtime-read policy, two attachments, one deployer
+runtime-write inline policy and one runtime-application inline policy added to
+the existing application task role. No existing managed resource updates or
+deletes. No runtime/DNS resource is part of this delivery-root plan.
+Account 992382645171 confirmed through aws-learning-admin; IAM global, granted
+runtime scope Mumbai ap-south-1, S3 backend Mumbai. ECR/identity-test roles and
+OIDC provider remain unchanged.
+
+Validated all three exact planned access-policy documents with IAM Access
+Analyzer: zero findings. Trust validation flagged missing direct branch
+restriction on the environment-based role. Current AWS IAM documentation now
+supports GitHub ref claims, so added exact token.actions.githubusercontent.com:ref
+= refs/heads/main to the new deploy trust as well as exact immutable repository/
+learning-runtime subject and sts audience. GitHub environment independently
+rechecked: required reviewer Tarun222999, only main/type=branch allowed. Regenerated
+the learner's runtime-access.tfplan after this fix; still seven creates/no other
+changes. FINAL reviewed saved-plan SHA256:
+37E35F66456D06E24E23F52B674C1C2C4A9C11815437BD528F356D0F59FBD750.
+Earlier hash 3E28CD708CC05A9A70610C58DCA54DD5B249E0940E2F72773543B3850F791C4A
+is superseded and NOT approved. Final trust validation has only the audience
+claim suggestion; audience already uses single-valued StringEquals without a
+set qualifier. Branch warning resolved, no trust errors/security warnings.
+Documentation: https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/security.html.
+
+Fresh November 28 baseline: ECS zero services/running/pending tasks, RDS and ALB
+inventories empty, CloudFront Deployed/Enabled=false. No cleanup action needed
+for this inspected runtime. Detailed other retained-resource evidence remains
+November 27; no full account inventory refresh or overall VERIFIED cleanup is
+claimed. All work here was local editing, plan/native-lock requests and read-only
+AWS/GitHub/security validation; no IAM resource/policy applied.
+
+IAM roles/policies have no additional service/idle fee, confirmed from
+https://aws.amazon.com/iam/faqs/ on November 28. Existing S3 state/version/request
+and ECR storage charges continue. Applying these permissions does NOT start
+RDS/ALB/Fargate, change DNS or dispatch a workflow. The deploy role will have
+ability to create/delete the named billable runtime after an approved main job;
+that is NOT current paid-runtime authorization. No IAM editing/self-administration
+is granted to either GitHub role. Application IAM changes remain human-managed.
+
+Propose retaining these exact new roles/policies/attachments to review December
+4, 2026 or next AWS session, whichever is sooner. If no longer needed: inspect
+an exact IAM-only removal plan, detach/delete just these seven additions,
+preserve older roles/OIDC/foundation/data, verify role/policy/attachment absence
+and state consistency. Do not remove application grants while runtime uses them.
+Pending learner approval of this final saved IAM-only plan and new-role retention.
+Existing retained-set review dates are not silently extended. Runtime absence
+VERIFIED in inspected scope; overall cleanup PARTIAL for intentional retention.
+
+## Session 5 scoped IAM draft / no apply — 2026-11-27 IST
+
+Inspected learner's identity-only plan (two role creates). Added local access
+draft and generated separate ignored review plan: seven IAM creates, no changes
+or destroys. Includes one new application inline policy on existing task role,
+two new GitHub roles, shared read policy/two attachments and deployer write
+policy. No roles/policies were applied. Terraform planning/native state lock
+requests use the existing encrypted/versioned S3 backend; those small request/
+lock-version costs remain, with no added runtime compute/storage.
+
+Human-reviewed delivery setup now owns bounded application secret/event grants;
+runtime source no longer contains its two IAM policy resources. This avoids
+giving the protected CD role IAM policy-editing authority. Runtime state was
+empty and learner confirmed no apply, so no live policy deletion or state move
+occurred. Existing application/foundation grants remain. Old two-create IAM
+plan and unexecuted 19-create runtime plan are obsolete and NOT authorized for
+use. New IAM plan needs exact approval/retention review before any apply; IAM
+has no direct idle fee, but the deployment role can create billable runtime
+once a future approved workflow is wired to it. No admin/self-IAM grants.
+
+Nineteen selected policy simulator assertions and both Terraform validations
+passed; simulation cannot establish actual deployment/cleanup success. Runtime
+remains off under same-session verified baseline. Overall cleanup PARTIAL for
+approved retained foundation/images/data; December 4 or next AWS session review
+unchanged. No paid-deployment window/approval is active. Full workflow/secret/
+plan-transfer/cleanup preparation and fresh bounded cost approval still required.
+
+## Session 5 GitHub approval gate verified — 2026-11-27 IST
+
+Learner created learning-runtime; independent GitHub reads verify required
+reviewer Tarun222999 and exact main branch restriction. Local runtime identity
+draft defines distinct planning and protected-deployment roles with no access
+policies yet. No AWS resource, policy, state, DNS, deployment or paid runtime
+was changed. Do not apply this incomplete identity draft as a deployment setup;
+finish permission mapping and exact IAM plan review first. IAM identities have
+no direct idle fee; any future apply/state requests and runtime changes remain
+subject to their exact review/approval. Previous manual runtime approval remains
+on hold. Existing retained-resource costs/dates are unchanged.
+
+## Session 5 manual apply HELD / full-CD preparation — 2026-11-27 IST
+
+Learner confirmed they did NOT execute the earlier manual Terraform apply.
+Agreed full-CD workflow will plan/apply Terraform in Actions, migrate, start
+services and verify health, with prepared automated cleanup. The prior manual
+saved-plan approval and 23:10/23:30 runtime window are on hold and must not be
+reused as workflow approval. No RDS/ALB/task/DNS creation occurred from that
+plan. No cleanup mutation is needed for an unapplied plan. Prior verified
+runtime-absence evidence stands; overall PARTIAL for approved retained resources.
+
+Only local design/configuration files and read-only GitHub checks were performed
+at this revision. Initial environment payload adds approval for main-only jobs;
+it does not authenticate to AWS, provision infrastructure or authorize a run.
+Before first deployment, review scoped runtime IAM/state/PassRole and Cloudflare
+access, protected saved-plan transfer, exact ECR digest/plan/run, fresh AWS
+inventory/prices and a newly agreed cost/deletion/teardown window. Existing ECR,
+S3 and retained-foundation review date remains December 4 or next AWS session.
+
+## Session 5 bootstrap and disposable cleanup APPROVED — 2026-11-27 IST
+
+Learner explicitly approved the reviewed 19-create saved plan, idle-cost
+estimate and deletion of only its newly created disposable database/runtime
+without a final snapshot. Rechecked exact saved-plan SHA256:
+5D84823A6D611F02D2D3C9B53BA0CFD34F07B67BCEB47CC384C2141DDD173B87.
+Approval includes new managed DB secret, temporary API-origin CNAME, runtime
+logs/policies/task definitions/services/ALB and new practice DB cleanup;
+existing foundation/data/images/state are preserved. Account 992382645171,
+Region ap-south-1, service count zero, operations/schedule disabled. Begin
+teardown by 23:10 IST November 27; verify by 23:30. Learner will apply exact
+ecs-bootstrap.tfplan in Cloudflare-authenticated PowerShell. No replacement
+plan, migration/service task start, CloudFront enablement or GitHub deployment
+authority is inferred. Apply pending; treat RDS/ALB/storage/IP billing as active
+as soon as creation begins, including a partial/failed apply. Cleanup NOT
+VERIFIED for this approved runtime pending apply and final independent checks.
+
+## Session 5 saved bootstrap plan review / approval pending — 2026-11-27 IST
+
+Learner supplied plan output; independently inspected saved ecs-bootstrap.tfplan
+without printing sensitive state. SHA256:
+5D84823A6D611F02D2D3C9B53BA0CFD34F07B67BCEB47CC384C2141DDD173B87.
+Exactly 19 managed creates, zero updates/deletes: four log groups, one private
+Single-AZ db.t4g.micro PostgreSQL 16.14 with 20 GB encrypted gp3 and managed
+master secret, three ECS services at desired_count=0, four task definitions,
+two scoped task-role inline policies, ALB/target group/HTTPS listener/rule and
+api-origin.tarunapps.com unproxied CNAME. Account 992382645171 / ap-south-1;
+all four task definitions use local.app_image and saved image digest
+sha256:e2827669f8a105f8e6f8a34f16bee3ca273889d2b2c5cbf94298c10d439dff51.
+Container definitions are partly unknown until RDS creation, so actual applied
+task definitions must be verified before tasks run. Operations/report schedule
+are false. CloudFront remains disabled and is outside this plan. No NAT,
+operations/email/reporting resources or foundation destruction is planned.
+
+Fresh pre-approval reads: account confirmed, ECS zero services/running/pending,
+no RDS instances or ALB. PostgreSQL 16.14 reports available. Price List queries
+in us-east-1 (pricing control plane only) filtered Mumbai products and returned
+RDS PostgreSQL Single-AZ db.t4g.micro APS3-InstanceUsage USD 0.021/hour;
+gp3 USD 0.131/GB-month (20 GB = 2.62/month prorated while allocated);
+regional ALB APS3-LoadBalancerUsage USD 0.0239/hour, LCU USD 0.008/LCU-hour.
+Unused reservation, Outposts, trust-store and reserved-LCU SKUs were excluded
+from this plan estimate. Two ALB public IPv4 addresses add about USD 0.010/hour
+at the official USD 0.005/address-hour rate. Managed secret storage reference
+USD 0.40/month prorated, plus API requests. No Fargate service compute at zero
+desired count; a later migration/scale step needs separate review/authorization.
+
+Idle bootstrap reference about USD 0.06/hour plus LCU, requests/logs/transfer,
+possible burst credits and tax; partial-hour/minimum billing applies. This is
+not a spending cap. RDS/ALB/allocated storage/secret/IPs bill without traffic.
+Logs have one-day retention and ingestion/storage charges only when used.
+IAM/task-definition/empty service metadata has no direct idle compute fee.
+Existing ECR/S3 retained costs continue separately. Pricing sources:
+https://aws.amazon.com/rds/postgresql/pricing/
+https://aws.amazon.com/elasticloadbalancing/pricing/
+https://aws.amazon.com/vpc/pricing/
+https://aws.amazon.com/secrets-manager/pricing/.
+
+Proposed bounded session: begin runtime teardown by November 27 23:10 IST,
+verify by 23:30 IST. Pending explicit approval covers creation of only this
+saved plan and end-of-session deletion of its NEW disposable practice database,
+managed secret, runtime resources/logs and temporary API CNAME, without a final
+snapshot/retained automated backup. No old data/buckets/state/foundation/image
+deletion is proposed. Learner operates Cloudflare-authenticated Terraform.
+At close: scale/stop active tasks first, inspect exact runtime destroy plan,
+destroy, verify zero ECS tasks/services, RDS/snapshots/backups/managed secret,
+ALB/target group/ENIs/public IPs/runtime policies/logs, API DNS absent and runtime
+state empty; CloudFront stays disabled. Escalate to emergency-stop procedure
+if interrupted. Retained foundation/image/data review date remains December 4
+or next AWS session. No apply/start/deletion is approved or performed yet;
+runtime absence VERIFIED at preflight, overall cleanup PARTIAL for retention.
+
+## Session 5 local preparation checkpoint — 2026-11-27 IST
+
+Learner continued toward deployment. Created local deployment branch and
+prepared runtime inputs with the published image, zero desired service tasks
+and operations/schedule disabled. No AWS resource change, Terraform apply,
+DNS update, new role, migration or task start occurred. Same-session Session 4
+read-only inventory and approved retained-resource dates remain the evidence;
+no new runtime cost/creation/deletion approval is inferred from continuing.
+Saved-plan review, fresh pricing, exact resource/deletion scope and teardown
+deadline must precede a separate runtime apply approval. RDS and ALB would
+bill after apply even with desired_count=0. Current runtime absence VERIFIED;
+overall cleanup PARTIAL for the approved retained foundation/images/data.
+
+## Session 4 ECR publication and verified close-out — 2026-11-27 IST
+
+Approved publisher run 46029031181 succeeded. GitHub OIDC assumed only
+order-platform-github-ecr-publisher in account 992382645171. Exact CI run
+45029146534 attempt 2 image was loaded without rebuilding and published to
+ap-south-1 repository order-platform-phase4-api under immutable tag
+sha-fe49fea45ab98648c8e75cf40f7be1602f1accbb. No runtime was deployed.
+Docker push, workflow ECR lookup and independent SSO ECR lookup agree on
+manifest digest:
+sha256:e2827669f8a105f8e6f8a34f16bee3ca273889d2b2c5cbf94298c10d439dff51.
+Independent BatchGetImage verifies its config digest equals approved CI image
+ID sha256:d5e89439df247e41bf7a8f8b42c23bd28a8ffc06b947f3fd0d198c986486ee9f.
+Tag was absent before push. ECR reports 99,957,973 image bytes, pushed November
+27 at 21:25:47 IST. Ten repository entries now total 945,037,399 gross bytes;
+this still double-counts existing indexes/shared layers, not unique metered
+storage. Previous nine entries were preserved; no data/image was deleted.
+
+New image storage reference: about USD 0.010/month at USD 0.10/GB-month
+before deduplication/allowances/tax, or roughly USD 0.0023 for seven days.
+This updates the conservative uncompressed pre-approval estimate, not an
+invoice/cap. Storage bills while retained; inbound push has no transfer fee.
+Existing ECR/S3 residual charges and all retained resources listed in this
+session's fresh preflight remain. Learner-approved review is December 4, 2026
+or next AWS session, whichever is sooner, for both the new image and that
+listed foundation/data set. No ECR lifecycle auto-deletion exists. At review,
+keep for later deployment or obtain exact-image deletion approval; verify
+tag/digest absent if deleted. Persistent state/objects and old images remain
+protected from unapproved deletion.
+
+Workflow Docker logout and AWS credential cleanup both succeeded. Fresh
+post-push checks confirm ECS zero services/running/pending tasks, no RDS or
+load balancers, no nondeleted NAT/EIP/Lambda/log groups, and CloudFront
+Deployed/Enabled=false. Preflight verified remaining retained storage,
+messaging, certificates and network during this session; publication role
+has no authority to change them. No stop/delete action was required.
+Runtime cleanup VERIFIED in inspected scope. Overall cleanup PARTIAL because
+the documented foundation/images/data remain intentionally retained with
+approved review date; no all-resources-deleted claim is made. Technical image
+publication scope COMPLETE; future runtime deployment/rollback lessons and
+full Phase 10 exit criteria are not complete.
+
+## Session 4 exact ECR publication approval — 2026-11-27 IST
+
+Learner explicitly approved the prepared publication and retention after
+confirming the image contains API, worker and shared code. Approval covers
+only CI 45029146534 attempt 2, commit fe49fea45ab98648c8e75cf40f7be1602f1accbb,
+artifact 15213985261 and image ID d5e89439df247e41bf7a8f8b42c23bd28a8ffc06b947f3fd0d198c986486ee9f,
+to existing Mumbai repository order-platform-phase4-api, immutable tag
+sha-fe49fea45ab98648c8e75cf40f7be1602f1accbb. Fresh immediate checks confirm
+account 992382645171, unchanged successful attempt/main and exact artifact
+digest, nonexpired until November 28 15:50:24 UTC. No replacement artifact is
+authorized by this approval. Proposed storage estimate and verification/
+cleanup method in the preflight were accepted. Retention review for this new
+image and the listed retained foundation/data is December 4, 2026 or next AWS
+session, whichever is sooner. No old-image/persistent-data deletion, runtime
+start/deployment, policy change, DNS or email is authorized. Push IN PROGRESS;
+record actual digest/size and verified runtime absence before close-out.
+
+## Session 4 fresh publication preflight — 2026-11-27 IST
+
+Status: PREPARED, actual ECR push NOT APPROVED. Learner authorized refreshing
+checks and regenerating/verifying the artifact. Account 992382645171 confirmed
+through aws-learning-admin SSO; workload Region ap-south-1. CloudFront/WAF,
+viewer certificate and PricingPlanManager reads deliberately use us-east-1.
+No AWS resources were created, started, modified or deleted at this checkpoint.
+
+Budget aws-order-platform-monthly-cost, updated November 27 at 19:47 IST:
+USD 0.242 actual / 0.284 forecast / 5.00 alert. This delayed estimate is not a
+spending cap. No Cost Explorer query was used.
+
+Fresh runtime checks: ECS cluster ACTIVE with zero services/running/pending
+tasks. No RDS instances/manual snapshots/automated backups, ALBs, nondeleted
+NAT gateways, allocated EIPs, VPC endpoints, nonterminated EC2, EBS volumes or
+owned snapshots, project VPC ENIs, Lambda functions, log groups, Scheduler
+schedules, secrets including planned deletion, alarms, dashboards, SNS topics
+or SES identities found in Mumbai. No stop/delete action was needed.
+
+Retained-resource review:
+
+| Retained resource / purpose | Fresh evidence | Residual cost | Proposed next review |
+| --- | --- | --- | --- |
+| Network, security groups, empty ECS/task definitions, IAM/OIDC and DB groups for later deployment | VPC/four subnets available, IGW/public route and local-only private routes; CloudFront-prefix:443 -> ALB -> app:3000 -> DB:5432 rules; DB subnet group Complete; 24 ACTIVE historical task-definition revisions, no tasks | No direct hourly idle fee; IAM permissions remain a security obligation | December 4, 2026 or next AWS session, whichever is sooner; awaiting agreement |
+| ECR order-platform-phase4-api, existing known images | IMMUTABLE/AES256, nine entries/five tags; known Phase 9 v2 present; gross 845,079,426 bytes double-counts indexes/shared layers; no lifecycle/repository policy; BASIC registry/no scan rules | Storage bills while idle; gross reference about USD 0.085/month before deduplication/allowances/tax, not metered unique storage | Same proposed date; no existing-image deletion approved |
+| Product objects/private report | Four objects, 611,069 bytes; AES256, all public-access blocks true, no multipart uploads | Existing small S3 storage/request charges | Same proposed date; persistent data preserved |
+| Frontend objects | Three objects, 216,737 bytes; same encryption/public-access/multipart checks | Existing small S3 storage/request charges | Same proposed date |
+| Encrypted versioned Terraform state | Four current objects/125,729 bytes, 377 versions/3,834,711 bytes, 272 delete markers, no listed locks; AES256/BPA true, versioning Enabled, no multipart uploads | Existing small S3 storage/version/request charges | Same proposed date; no state/version deletion approved |
+| Two retained order-processing SQS queues and custom EventBridge bus | Both queues managed-SSE, visible/inflight/delayed counts zero; bus has no rules | No usage observed; future requests/delivery are usage billed | Same proposed date |
+| Disabled CloudFront, WAF, certificates and DNS | Distribution Deployed/Enabled=false; both ACM certificates ISSUED; stockroom CNAME to recorded distribution; API-origin CNAME absent | ACTIVE FREE subscription freshly verified for this exact distribution and WAF; integrated certificates no direct idle charge under recorded setup | Same proposed date; no edge/DNS plan change authorized |
+
+PricingPlanManager verification used an isolated official AWS JS client
+3.1178.0 because installed CLI lacks that service. List/GetSubscription report
+CloudFront planTier FREE, status ACTIVE, no scheduled change, containing exact
+distribution EY6998IJC3CMS and WAF 9ea40cdc-aa99-45ca-a5cd-6a7298218f68.
+Subscription ARN:
+arn:aws:pricingplanmanager::992382645171:subscription:sub_3JlISIe7qHVRV49mqvjltBUs503.
+Evidence saved locally under ignored .artifacts/aws-review/subscriptions.json.
+This resolves the previous independent subscription-verification limitation.
+Authenticated Cloudflare inventory and a full account security audit remain
+outside this read-only check; earlier root-key/stale task-role grant concerns
+are not claimed resolved.
+
+Publisher role trust still permits only immutable repository/main subject and
+sts.amazonaws.com audience. Exactly one scoped inline publisher policy and
+zero attachments; identity-test role has zero inline/attached policies.
+Requested target tag sha-fe49fea45ab98648c8e75cf40f7be1602f1accbb is absent
+(ImageNotFoundException), not an access-error assumption.
+
+Fresh main CI run 45029146534 attempt 2 succeeded for commit
+fe49fea45ab98648c8e75cf40f7be1602f1accbb, including npm High/Critical gate,
+tests, builds and scans. Artifact ID 15213985261:
+backend-image-fe49fea45ab98648c8e75cf40f7be1602f1accbb-45029146534-2,
+ZIP 110,520,284 bytes, digest
+sha256:56b0681cc01246db67db97e2afa95500a1b9f963e837e8b29f6b30bf0a3eec67.
+Publisher dry_run=true run 46028549446 succeeded; all AWS steps skipped.
+Exact metadata image ID:
+sha256:d5e89439df247e41bf7a8f8b42c23bd28a8ffc06b947f3fd0d198c986486ee9f,
+linux/amd64, APP_VERSION/revision tied to that commit, 287,956,300 uncompressed
+bytes. Downloaded metadata/image checksums independently match SHA256SUMS.
+Artifact retention remains one day; if expired regenerate and reapprove its
+exact new attempt/image rather than silently substitute.
+
+Proposed publication: only this verified image, to existing repository
+order-platform-phase4-api in Mumbai, immutable sha-<full commit> tag. No build
+in CD and no runtime, DNS, email, repository/policy change or old-image deletion.
+Official ECR pricing rechecked November 27: storage reference USD 0.10/GB-month,
+inbound transfer free, same-Region ECR-to-AWS-service transfer free. At the
+uncompressed image size a conservative reference is about USD 0.029/month
+(roughly USD 0.007 for a week); compressed/shared layers may lower actual
+incremental storage. This is an estimate, not a cap or metered ECR bytes.
+Retaining it bills while idle. Existing ECR/S3 charges continue separately.
+Reference: https://aws.amazon.com/ecr/pricing/.
+
+Proposed retain this image and the listed foundation through review December
+4 or next AWS session, whichever is sooner. At review, decide whether to keep
+for deployment or approve deletion of the exact new image. If deleted, verify
+its tag/digest absent and re-inventory ECR; preserve old images/persistent data.
+No auto-expiry exists in ECR. Publication verification will compare Docker push
+digest against ECR's tag digest, record ECR size/deployment URI, and repeat
+runtime/edge checks. Runtime absence VERIFIED in inspected scope; overall
+cleanup PARTIAL for intentional retention and pending date approval. Session
+4 remains IN PROGRESS; no actual push/final close-out is claimed.
+
+## Main artifact dry-run checkpoint — 2026-11-22 IST
+
+After learner merged PR #3, successful main CI run 45029146534 attempt 1
+produced a 107,921,580-byte GitHub release artifact with one-day retention.
+Publisher dry-run 45029603735 verified that exact artifact successfully;
+AWS authentication and all ECR steps were skipped. No AWS changes or added
+ECR storage occurred. Artifact ZIP bytes do not establish ECR storage charges.
+Fresh AWS retained-resource/cost verification was not performed here; existing
+cleanup status remains PARTIAL and prior review dates are unchanged. Actual
+image publication remains gated on fresh baseline and separate approval.
+
+## Session 4 GitHub PR test checkpoint — 2026-11-22 IST
+
+Committed/pushed the reviewed changes and opened PR #3. CI run 45026702277
+passed all four jobs, including disposable PostgreSQL cleanup and both Trivy
+scans. PR release-artifact upload was skipped as designed. npm audit warnings
+remain a separate security limitation recorded in PHASE-10-CICD.md.
+No PR merge, publishing dispatch, AWS mutation or ECR image push occurred.
+No fresh AWS inventory was taken at this checkpoint: retained-resource cleanup
+and costs remain PARTIAL based on the earlier evidence, with the existing
+overdue review dates unchanged. Before publication renew AWS verification and
+obtain the required concrete push/cost/retention approval. Session 4 remains
+IN PROGRESS; passing PR checks do not complete its publication/cleanup gates.
+
+## Phase 10 Session 4 local artifact-workflow revision — 2026-11-22 IST
+
+Learner resumed local workflow preparation and agreed to run CI on merged main
+and reuse its tested/scanned image for manual publishing, instead of duplicating
+tests/build in CD. No new AWS resource, IAM modification, ECR push, runtime,
+DNS change or email was performed during this local checkpoint. Earlier live
+AWS evidence is dated November 19 and is not fresh November 22 verification.
+Before publication renew identity/Region, retained-resource/budget/ECR checks
+and obtain the separately required exact push/cost/retention approval.
+
+Proposed GitHub artifact: one gzip-compressed backend image with metadata and
+checksums per successful main CI run, retained one day; no PR release artifact.
+Standard public-repository hosted runner compute is free under current GitHub
+documentation. Artifact storage is separate usage/allowance based; actual
+artifact size and account allowance are not established here. One-day expiry
+bounds retention, not an account spending cap. CI stores no AWS credentials,
+state, saved plans or environment files in this artifact. Exact contents must
+be inspected/reviewed before upload and use. Existing S3/ECR storage costs
+continue; this local edit adds no ECR image bytes. Publisher role remains under
+its prior approved zero-direct-IAM-cost retention and review terms, including
+the next-AWS-session review condition. Session remains IN PROGRESS; no fresh
+final cleanup or full retained-resource re-verification is claimed.
+
+## Phase 10 Session 4 publisher IAM approval gate — 2026-11-19 IST
+
+Status: APPROVED by the learner on November 19 for this exact two-resource
+IAM apply and proposed new-role retention. No IAM apply or ECR push has
+occurred at this checkpoint. Learner authored ecr-publisher.tf; formatting and
+validation passed. Independently inspected ecr-publisher.tfplan contains only
+aws_iam_role.github_ecr_publisher and aws_iam_role_policy.github_ecr_publish
+creates, zero changes/destroys. SHA256 of reviewed saved plan:
+5051D7F840389552394CBDE898A2BCDE0E8322BD603CE70B72A12D39B8D65890.
+Existing OIDC provider and identity-test role are unchanged.
+
+Account 992382645171; global IAM, ECR policy Region ap-south-1. Role name
+order-platform-github-ecr-publisher, inline policy order-platform-ecr-publish,
+required project tags and maximum session duration 3,600 seconds. Trust is
+only the existing GitHub OIDC provider, sts.amazonaws.com audience, and subject
+repo:Tarun222999@111749548/aws-inventory-system@1307711935:ref:refs/heads/main.
+
+Exact access: ecr:GetAuthorizationToken on AWS-required resource *; and
+ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart,
+ecr:CompleteLayerUpload, ecr:PutImage, ecr:BatchGetImage, ecr:DescribeImages only
+on arn:aws:ecr:ap-south-1:992382645171:repository/order-platform-phase4-api.
+Both statements require aws:RequestedRegion=ap-south-1. No ECS, Terraform/state
+S3, IAM management, email, DNS, repository-management or image-delete actions.
+Reference: https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push-iam.html
+
+Billing: current https://aws.amazon.com/iam/faqs/ confirms IAM has no additional
+service charge, including while retained/idle. This IAM-only apply adds no ECR
+image bytes and no runtime; existing S3 backend state/lock requests and state
+versions remain storage/request billed. Image publishing and its incremental
+storage cost require a separate later approval identifying source/tag and scope.
+
+Approved retention of this new role/policy: needed for publishing lesson,
+USD 0 direct IAM cost, review November 26 or next AWS session, whichever is
+sooner. This approval does not extend existing retained-resource dates or
+authorize image publication. If abandoned, remove only these new
+publisher configuration/output blocks, review a normal delivery plan with
+exactly these two destroys and apply after approval; preserve the existing
+provider/test role and recovery state. Verify GetRole returns NoSuchEntity
+for this exact publisher role afterward. Do not destroy the whole delivery root.
+
+Post-apply verification: independently verify account, role trust/tags/session
+duration, exact single inline policy and zero managed-policy attachments;
+confirm delivery state owns the new pair and existing identity is unchanged.
+Learner reports Apply complete: 2 added, 0 changed, 0 destroyed. Independent
+AWS reads confirmed the exact tagged publisher role/trust/session maximum,
+one inline policy matching the reviewed document and no managed-policy
+attachments. Identity-test role still has no inline/managed policies. Delivery
+state lists both new resources alongside the original provider/test role and
+trust data. Creation: VERIFIED. Session remains in progress; IAM role/policy
+are intentionally retained under the approved zero-direct-cost review date.
+No image publication or runtime deployment has occurred.
+
+## Phase 10 Session 4 opening preflight — 2026-11-19 IST
+
+Session IN PROGRESS. Learner requested scoped immutable backend-image
+publication to ECR with meaningful learner-operated Terraform/GitHub steps.
+The complete checklist, current Phase 10 notes, development plan and relevant
+engineering concepts were read. Work to this checkpoint is read-only AWS and
+GitHub inspection plus local documentation. No IAM modification, ECR push,
+runtime apply, compute start, DNS change or email is authorized by preflight.
+Concrete approval is required before IAM modification and before publication.
+
+Identity: account 992382645171, aws-learning-admin through IAM Identity Center;
+configured/default workload Region ap-south-1. IAM/CloudFront are global;
+viewer certificate and edge reads deliberately use us-east-1. Budget updated
+November 19 at 20:57 IST reports USD 0.222 actual / USD 0.352 forecast against
+USD 5. These delayed estimates are neither a spending cap nor session cost.
+No Cost Explorer request was made.
+
+Fresh inspected runtime: project ECS ACTIVE, zero services/running/pending
+tasks; runtime Terraform state has zero addresses. Mumbai has no RDS
+instances/snapshots/automated backups, load balancers, active NAT gateways,
+allocated EIPs, VPC endpoints, project ENIs, nonterminated EC2, EBS volumes or
+owned snapshots, Lambda functions, log groups, alarms/dashboards, Scheduler
+schedules, listed secrets including planned deletion, SNS topics or SES
+identities. CloudFront EY6998IJC3CMS is Deployed/Enabled=false with the recorded
+WAF association. No stop/delete action was needed in this inspected scope.
+
+Retained review evidence: VPC/four subnets available; public routes use the
+recorded IGW, private/main routes local-only. Three application SGs retain
+the CloudFront:443 -> ALB -> app:3000 -> DB:5432 path and app HTTPS egress;
+DB has no public ingress. DB subnet group Complete across private A/B and
+parameter group reports rds.force_ssl=1. Both encrypted SQS queues empty;
+retained EventBridge bus has no rules. Both exact ACM certificates ISSUED,
+viewer attached to disabled CloudFront, origin unattached. Public DNS returns
+stockroom CNAME to recorded CloudFront and no api-origin traffic CNAME.
+Authenticated Cloudflare inventory was not obtained.
+
+ECR order-platform-phase4-api: IMMUTABLE, AES256, scanOnPush=false, registry
+BASIC with no scanning rules; repository and lifecycle policies absent.
+Nine entries remain: five tagged manifests/indexes, two untagged image
+manifests and two attestation manifests. Gross reported 845,079,426 bytes
+double counts index/shared content and is not metered unique storage.
+Known functional Phase 9 v2 digest b3985a8ce7f50bac63a6c6cb5940093c4ff2efad54caaa08717ca28bb6e637e8
+remains present. Old scans are not fresh security evidence. No image was
+pulled, rescanned, retagged or deleted. Do not blindly delete OCI children.
+
+Private product bucket retains four objects/611,069 bytes; frontend retains
+three objects/216,737 bytes. State bucket has four current objects/121,830
+bytes, 374 versions/3,823,672 bytes and 270 delete markers. All three buckets
+have AES256/all public-access blocks true and zero incomplete uploads; state
+versioning Enabled and no current lock listed. Delivery state serial 1 has
+only the GitHub OIDC provider, identity-test role and trust-document data;
+the live trust still matches immutable repository/main and sts audience,
+with no attached/inline policies. Root MFA enabled, IAM users zero; root-key
+presence flag remains 1 without establishing status/count. Existing ECS
+execution-role attachment and three task-role policy names remain, including
+the previously flagged stale Phase 5 secret grant. No credential values read.
+
+Current official references: https://aws.amazon.com/ecr/pricing/ documents
+USD 0.10/GB-month private storage, no inbound transfer charge and free
+same-Region ECR-to-AWS-service transfer; retained bytes bill while idle.
+https://aws.amazon.com/iam/faqs/ states IAM has no additional charge.
+Region-filtered and unfiltered ECR Price List API lookups returned no product
+entries; no Mumbai SKU-specific price is claimed from those lookups.
+Prior gross ECR reference remains approximately USD 0.085/month before
+deduplication/allowances/tax; existing tiny S3 storage/request charges continue.
+CloudFront Free plan/bundled WAF remains supported only by earlier learner
+console evidence; fresh plan/subscription text has been requested because
+the installed CLI cannot independently read it. Disabled is not cost proof.
+
+The November 17 retained-resource review is overdue. No new retention date
+or data/artifact deletion is silently approved. Proposed next review for
+resources needed by Session 4 and subsequent promotion: November 26 or next
+AWS session, whichever is sooner; obtain learner agreement before publication.
+Proposed additional image cost is size-proportional (roughly USD 0.01–0.03
+per full month for a 0.1–0.3 GB gross image); measure/review the exact candidate
+and retention before the concrete push approval. Existing images remain intact.
+
+Local preservation: dirty Phase 9 operations fixes/docs preserved; nothing
+staged. Active identity branch 27681354eddb0585c491076901de7dec85b1555a and
+remote merged main cd1653fb5fb3d317b37df94a065f1ae05f2256de have the identical
+tracked tree 9111ac9a475568b7b4d9222327abebfc9ae974a4. No checkout/reset/stash,
+commit, push, IAM change or image publication performed by the assistant.
+Initial inspected runtime baseline VERIFIED; overall retained-resource/cost
+review PARTIAL for stated limitations and overdue date. This is not final
+Session 4 cleanup or Phase 10 completion.
+
+## Phase 10 Session 3 close-out — 2026-11-16 23:12 IST
+
+Scope: learner applied the reviewed two-create delivery identity plan and
+merged PR #2. No application permissions, image publishing, Terraform runtime
+apply, DNS change or compute start occurred. Main workflow run 43920303835
+authenticated through OIDC; feature-branch run 43920566278 received the expected
+sts:AssumeRoleWithWebIdentity denial. Identity role trust was independently
+rechecked and attached/inline permission-policy lists remain empty.
+
+Read-only close-out verified account 992382645171 and Mumbai inventories:
+ECS cluster ACTIVE with zero services/running/pending tasks; no RDS instances,
+load balancers, active NAT gateways, Elastic IPs, VPC endpoints, project VPC
+ENIs, nonterminated EC2, EBS volumes, Lambda functions, log groups, manual RDS
+snapshots, listed Secrets Manager secrets (including planned deletion), or
+Scheduler schedules. CloudFront EY6998IJC3CMS remains Deployed/Enabled=false
+with its recorded WAF/OAC association. No stop/delete operation was needed.
+Runtime cleanup: VERIFIED within this inspected scope. Overall cleanup:
+PARTIAL because resources below are intentionally retained and the independent
+CloudFront pricing-plan/subscription read remains unavailable.
+
+| Intentionally retained | Close-out evidence and purpose | Expected residual cost | Review/delete date |
+| --- | --- | --- | --- |
+| GitHub OIDC provider and order-platform-github-identity-test role | Authentication and branch-denial tests passed; no permission policies; retain for next delivery lesson | USD 0 direct IAM charge | November 17, 2026 or next AWS session, whichever is sooner |
+| Foundation network/SG/IAM, empty ECS, DB subnet/parameter groups | VPC/four subnets available, cluster empty, subnet group Complete, parameter group present; existing route/SG/task-role configuration retained under prior records, not fully re-audited today | No direct hourly idle charge for these resources | November 17, 2026 or next AWS session, whichever is sooner |
+| ECR order-platform-phase4-api | Immutable/AES256; nine entries, five tagged, gross reported 845,079,426 bytes; no new publication | Prior gross reference about USD 0.085/month before layer sharing, allowances and tax; not a fresh metered quote | November 17, 2026 or next AWS session, whichever is sooner; no pruning authorized |
+| Private product images/report and frontend | Four objects/611,069 bytes and three objects/216,737 bytes respectively; AES256/all public-access blocks true | Small existing S3 storage/request cost; prior rate reference applies, not freshly quoted | November 17, 2026 or next AWS session, whichever is sooner; no data deletion authorized |
+| Versioned Terraform backend, local bootstrap state and delivery configuration | Four current state objects/121,830 bytes; 374 versions/3,823,672 bytes, 270 delete markers; no current lock listed; versioning/AES256/public-access blocks verified | Small S3 storage/request cost, increased by delivery state and lock operations | November 17, 2026 or next AWS session, whichever is sooner; preserve recovery history |
+| SQS source/DLQ and EventBridge bus | Both encrypted queues have zero visible/in-flight/delayed messages; bus has no rules | No direct hourly idle charge; requests/events billed if used | November 17, 2026 or next AWS session, whichever is sooner |
+| Disabled CloudFront/OAC/WAF, two ACM certificates and existing DNS | Distribution disabled with recorded associations; both certificates ISSUED; DNS retained under prior evidence, not freshly queried today | Prior learner console evidence Free plan; independent subscription/coverage verification unavailable. ACM/OAC no direct idle fee under recorded configuration; S3 storage listed above | November 17, 2026 or next AWS session, whichever is sooner; no plan/DNS change authorized |
+
+Delayed budget still reports USD 0.219 actual / USD 0.38 forecast against USD 5;
+not a spending cap or an incremental session invoice. No paid runtime retained.
+Outstanding security/retention limitations include the prior stale secret-read
+grant, root-key status review, authenticated DNS audit and current plan/WAF
+coverage verification. Do not treat this close-out as a complete security audit
+or Phase 10 completion. Detailed session evidence is in PHASE-10-CICD.md.
+
+## Phase 10 — GitHub identity creation gate, 2026-11-16
+
+Account: 992382645171. IAM is global; provider/state Region: ap-south-1.
+Reviewed saved delivery plan: 2 creates, 0 changes, 0 destroys.
+Creates the GitHub OIDC provider and order-platform-github-identity-test role.
+Trust requires repository Tarun222999/aws-inventory-system with immutable
+owner ID 111749548 and repository ID 1307711935, main branch, and audience
+sts.amazonaws.com. GitHub API confirms immutable subjects are enabled.
+No application permissions, image publication or runtime deployment.
+
+Cost: IAM has no additional service charge or idle charge. Existing S3 backend
+incurs small state storage/request charges. Intended retention is for the
+authentication tests, with review November 17 or next session, whichever is
+sooner. If no longer needed, review a delivery-only destroy plan and verify
+both the role and provider are absent in IAM. Preserve backend recovery state.
+
+Preflight observations this session: STS verified the expected account; ECS
+cluster has zero services/running/pending tasks, regional RDS and load balancer
+inventories are empty. CloudFront EY6998IJC3CMS is Deployed/Enabled=false;
+active NAT gateways, allocated Elastic IPs and VPC endpoints are absent.
+Delayed budget reports USD 0.219 actual / USD 0.38 forecast against USD 5;
+this is not a spending cap or a complete retained-resource review.
+
+Terraform formatting and validation passed. Saved plan inspected locally;
+no apply performed by the assistant. Learner reports the saved plan applied.
+Independent read-only AWS verification
+confirmed account 992382645171, the tagged GitHub OIDC provider with audience
+sts.amazonaws.com, and role arn:aws:iam::992382645171:role/order-platform-github-identity-test.
+Live role trust matches the exact immutable repository/main subject above,
+with a 3,600-second maximum session duration. Attached and inline policy lists
+are both empty. Identity creation: VERIFIED. GitHub workflow run 43920303835
+on main completed successfully; logs confirm OIDC authentication to account
+992382645171 as assumed-role/order-platform-github-identity-test/github-identity-43920303835.
+Workflow requests 900-second credentials. No application action or deployment
+was performed. Intentional-denial test VERIFIED: run 43920566278 on
+codex/phase10-aws-identity failed at Sign in to AWS with
+Not authorized to perform sts:AssumeRoleWithWebIdentity; identity verification
+was skipped. The same workflow succeeded on main, establishing the intended
+branch restriction without broadening trust. Provider and role are intentionally
+retained for those tests at USD 0 direct IAM cost, review November 17 or next
+session, whichever is sooner. Existing retained-resource records remain
+applicable with their previously agreed review date; their full
+re-verification and session close-out remain outstanding. Overall cleanup
+remains PARTIAL due to intentional retention.
+
+## Phase 10 Session 1 — local CI preparation, 2026-11-10 IST
+
+Scope: learner approved a 50-minute local CI-preparation session, starting
+approximately 19:14 IST, target close by 20:04 IST. Formatting/lint fixes,
+production builds, unit tests and PR-workflow design only. No workflow was
+created/published/executed, no AWS resource or permission changed, no image
+pushed, no DNS changed and no email sent. Existing Phase 9 work preserved.
+
+Results: production builds, lint and formatting passed; 68 backend/shared
+unit tests and 14 frontend tests passed. Five database suites and container
+build remain unexecuted because Docker Linux engine is stopped. No test DB,
+container or persistent local volume was created, started or removed. The
+real API smoke helper was only linted/formatted, not executed.
+
+Direct close-out: account 992382645171 verified; ap-south-1 ECS zero services,
+running/pending tasks; zero RDS instances, load balancers, VPC endpoints,
+active NAT gateways, Elastic IP allocations and schedules. Project VPC zero
+ENIs. CloudFront EY6998IJC3CMS Deployed/Enabled=false. No stop/delete operation
+was needed. Earlier same-session retained inventories and residual-cost
+records remain applicable; no resource mutation occurred after those reads.
+
+Intentionally retained: verified network/SG/IAM/empty ECS/DB-group foundation,
+empty queues/event bus, ECR artifacts, private product images/report/frontend,
+versioned Terraform backend/local bootstrap state, disabled CloudFront/OAC/WAF,
+ACM certificates and documented DNS. Purpose: later Phase 10 work and recovery.
+Prior expected gross ECR reference about USD 0.085/month before shared-layer
+deduplication/allowances/tax; application/state bytes tiny under prior S3
+storage/request records. Learner console evidence shows Free CloudFront plan;
+independent subscription-status read remains unavailable. No retention change.
+Review by November 17, 2026, or the next AWS session if sooner.
+
+Last observed delayed budget: USD 0.212 actual / USD 0.442 forecast against
+USD 5, November 10 update; not a spending cap. No Cost Explorer request or paid
+runtime. Runtime cleanup VERIFIED in inspected scope; overall cleanup PARTIAL
+for explicitly retained resources. Remaining security/provider audit items
+are documented in PHASE-10-CICD.md; Phase 10 is not complete.
+
+## Phase 10 authenticated baseline — 2026-11-10 IST
+
+Retention decision: learner explicitly agreed to review all currently retained
+sets listed in this checkpoint by November 17, 2026, or the next AWS session,
+whichever is sooner. This supersedes the overdue/proposed date language below.
+Purpose and residual-cost estimates are unchanged. No runtime, data deletion,
+AWS permission change or external publication authorized. Local type checks
+passed; lint exposed generated-bundle/standalone-helper configuration errors.
+No AWS mutation occurred during local validation. Runtime cleanup remains
+VERIFIED from this session's direct checks; overall cleanup remains PARTIAL.
+
+Learner follow-up: supplied the CloudFront distribution table for EY6998IJC3CMS
+showing Disabled and Free. Current Free tier is confirmed by learner console
+evidence; independent subscription status/association read remains unavailable.
+No plan or WAF mutation. Learner accepted the separation of PR validation,
+approved application promotion and separately reviewed Terraform changes.
+Local validation preparation only; no deployment authority granted. Proposed
+next retained-resource review November 17, 2026 remains awaiting agreement;
+no persistent data or artifact deletion is authorized.
+
+Supersedes the expired-sign-in checkpoint below. Fresh STS verifies account
+992382645171 / federated aws-learning-admin. Mumbai ap-south-1 workload checks;
+CloudFront/IAM global and edge certificate/WAF checks deliberately use us-east-1.
+Read-only work only: no resources created/started/changed/deleted, no email,
+DNS write, GitHub authority change, Terraform apply/import or image push.
+
+Runtime cleanup VERIFIED in inspected scope: project ECS has zero services,
+running/pending tasks and EC2 capacity; runtime state empty. Mumbai RDS,
+snapshots/automated backups, ALB/target groups, active NAT/EIP/endpoints, active
+or stopped EC2, EBS volumes/owned snapshots, Lambda, Scheduler, alarms,
+dashboards, logs, SNS, SES identities and Secrets Manager inventories empty.
+Project VPC has zero ENIs/public-IP associations. CloudFront is Deployed and
+disabled. Retained queues empty; retained event bus has no rules.
+
+| Retained set | Verified inventory / reason | Expected residual cost | Review/delete action |
+| --- | --- | --- | --- |
+| Network, scoped SG/IAM, empty ECS cluster, DB subnet/parameter groups | Expected retained foundation for Phase 10; stale secret grant flagged | No direct hourly idle charge; permissions remain a security obligation | November 7 review overdue; agree next date before implementation |
+| ECR order-platform-phase4-api | Five tagged manifests plus two untagged image manifests and two small untagged artifacts; v2 digest present, v1 defective | Gross reported 845,079,426 bytes suggests about USD 0.085/month at published USD 0.10/GB-month, before shared-layer/index double counting, allowances/tax | Review dependencies before any explicitly approved pruning; do not blindly delete OCI children; date overdue |
+| Private product images/report | Four objects, 611,069 bytes including the 111-byte November 4 report; encrypted/public-access blocked; zero incomplete uploads | Tiny storage/request cost; retain pending explicit data decision | November 7 review overdue; no deletion approved |
+| Private frontend | Three objects, 216,737 bytes; encrypted/public-access blocked; zero incomplete uploads | Tiny storage/request cost | Needed for upcoming deployment; review date remains overdue |
+| Versioned Terraform backend and local bootstrap state | Three current state objects, 115,213 bytes; 371 versions, 3,816,533 bytes; 268 delete markers; encryption/versioning/privacy verified; no current lock object | Tiny storage/request cost; at prior S3 rate all app/state bytes total roughly USD 0.00012/month, regional rate not freshly quoted | Preserve recovery history; agree review date, no state mutation |
+| SQS/DLQ and EventBridge bus | Empty encrypted queues and bus without rules | No direct hourly idle charge; requests/events billed if used | Retain for Phase 10; next date awaiting agreement |
+| CloudFront/OAC/WAF, ACM and DNS | Distribution disabled/Deployed, OAC/WAF present, both certs ISSUED, frontend/validation public CNAMEs and no API traffic CNAME | ACM/OAC no documented direct idle fee; plan/WAF coverage still needs console evidence | Prior FREE-plan record is not current proof; learner checking console; date overdue |
+
+Budget: USD 0.212 actual, USD 0.442 forecast against USD 5, updated November 10
+17:51 IST; delayed account spend, not a cap or cleanup evidence. No new paid
+runtime. Root MFA enabled, zero IAM users, root-access-key presence flag 1;
+active status/count not established. No OIDC providers. Stale Phase 5
+secret-read grant verified live and preserved pending reviewed AWS change.
+
+Overall cleanup PARTIAL due to intentional retention. Full baseline remains
+incomplete for plan/WAF cost coverage, authenticated Cloudflare inventory,
+GitHub environments/settings/secret-name metadata and deeper security audit.
+No retention date silently extended. Detailed evidence in PHASE-10-CICD.md.
+
+## Phase 10 opening baseline — 2026-11-10 IST
+
+Read-only preflight and local documentation only; no AWS resources, DNS,
+GitHub settings/workflows/secrets, email or deployments were changed. Existing
+committed and uncommitted Phase 9 work is preserved.
+
+Expected scope is account 992382645171, Mumbai ap-south-1, with deliberate
+global/us-east-1 edge checks. Fresh STS verification is blocked by an expired
+aws-learning SSO token. Current AWS inventory, billing, retained-resource
+state and remote Terraform state are therefore NOT VERIFIED. The November 4
+cleanup evidence must not be presented as a fresh November 10 check.
+
+The November 7 retained-resource review is overdue. Previously retained
+network/security/IAM/empty cluster/DB groups/empty queues/event bus have no
+documented direct hourly idle charge. ECR images, private product/frontend
+objects, the private test report and versioned Terraform state retain storage
+and request costs under prior records; current quantities/costs need fresh
+verification. Disabled CloudFront/OAC, ACM certificates and DNS remain under
+prior retention; FREE-plan/bundled-WAF cost coverage is not freshly verified.
+No deletion or retention extension is inferred from this checkpoint.
+
+Public DNS currently returns the frontend and both validation CNAMEs, and no
+API-origin CNAME answer. Eight ignored local saved Terraform plans are
+preserved as potentially sensitive artifacts; do not reuse them for apply.
+Full findings, delivery boundaries and required clean-deployment gate are in
+PHASE-10-CICD.md. No billable creation/start is authorized. Resume with renewed
+SSO authentication and direct AWS verification before implementation.
+
+Opening cleanup status: NOT VERIFIED — fresh AWS access unavailable; no new
+runtime launched. Prior overall retention was PARTIAL. Next review action:
+complete the overdue retained-resource/cost audit immediately after sign-in;
+record exact retained resources, costs and an agreed review/delete date.
+
+## Phase 9 operations test gate — 2026-11-04 19:13 IST
+
+20:20 IST final close-out: AWS detached eni-01ed6edb7287ec86b. Verified available, unmanaged, unattached, no public IP, and exact test Lambda description before deleting it. Exact-ID lookup afterward returned empty. Operations runtime cleanup VERIFIED; overall account cleanup PARTIAL because documented foundation, data, and the private report remain intentionally retained for review by 2026-11-07.
+
+19:43 IST close-out checkpoint: Terraform destroyed all 51 tracked resources and runtime state list is empty. AWS checks verified zero ECS services/tasks, RDS instances/snapshots/automated backups/active managed secrets, ALBs/target groups, report VPC endpoints, test Lambdas and log groups, schedule, event rule, alarms/dashboard, SNS topic, SES identity, and report DLQ. CloudFront disabled and Deployed; public API origin DNS returned no CNAME. The initial apply did not record or publish the API CNAME. All four test messages were confirmed in Gmail (SNS order alert, SES order confirmation, CloudWatch alarm, SES low-stock report). The successful corrected Scheduler run wrote a 111-byte private report. Retain pending 2026-11-07 review at under USD 0.000001/month estimated incremental S3 storage. Existing retained foundation/data review date unchanged. Delayed AWS Budget read USD 0.135 actual against USD 5; this is account spend as reported, not session cost.
+
+Cleanup status NOT VERIFIED: Private Lambda Hyperplane ENI eni-01ed6edb7287ec86b remains attached with no public IP, although the report Lambda and interface endpoints are gone. Automatic approval review rejected manual detachment as an unsupported service-disruption risk. Recheck AWS-managed release; if it persists, use the AWS-supported orphan-ENI cleanup path. Terraform now uses a dedicated report Lambda security group with deletion ordered before removal of the execution role's ENI permissions; fmt and validate passed. No new recovery resources created.
+
+19:37 IST: Gmail confirmed one SNS operations email and one SES confirmation for the synthetic order, and one controlled CloudWatch alarm email. Initial SNS policy failed with action out of service scope; a reviewed targeted Terraform repair created the corrected policy and both alarms. First scheduled invocation failed on an escaped timestamp placeholder; literal JSON fixed it. Corrected one-time Scheduler invocation completed successfully and stored reports/low-stock/2026-11-04.json (111 bytes) in the retained private product bucket. Keep pending review 2026-11-07, storage below USD 0.000001/month at recorded Standard rate. SES report send returned successfully in the handler. DNS was absent in Terraform state and public DNS. CloudFront verified disabled. Restored report schedule to disabled and began applying reviewed 51-delete runtime plan. Cleanup NOT VERIFIED until independent checks.
+
+Migration task 994fd1acec7446be92cac2561978c66a verified STOPPED with exit 0. ECS stays at zero and CloudFront disabled. Published one synthetic OrderConfirmed test event 8e0a52f2-f83e-dfb8-52d0-46c3486df81d; order-email Lambda invocation completed without logged error. Dashboard exists; alarm inventory empty pending apply/error investigation. Existing report schedule temporarily changed to a single invocation at 19:33 IST with zero retries, using the approved test inbox. Restore schedule to disabled and verify report outcome. Cleanup NOT VERIFIED.
+
+19:29 IST: Verified SES identity SUCCESS, SNS subscription confirmed, report Lambda Active, RDS available and migration revision 4 active. Started one standalone migration task 994fd1acec7446be92cac2561978c66a. Verify STOPPED/exit 0 before application and report tests.
+
+19:23 IST: Learner started the reviewed apply from authenticated PowerShell. AWS reports RDS creating and order-email Lambda present. ECS services and migration task definition not yet ready. Cleanup NOT VERIFIED.
+
+Learner approved the two-hour operations test in account 992382645171, Mumbai (ap-south-1). Begin teardown by 20:43 IST and verify by 21:13 IST. Reviewed operations-start.tfplan: 52 creates, no updates/deletes, three ECS services at zero, report schedule disabled. Deployment creates an SES test identity and SNS email subscription for the user-authorized test inbox. Re-plan if AWS state or configuration has changed.
+
+Cost reference: prior application estimate about USD 0.12/hour fully running, plus two single-AZ interface endpoints at roughly USD 0.02/hour combined at published reference rates. RDS, ALB, and interface endpoints incur idle charges. CloudWatch dashboard/alarms, Lambda, log ingestion/storage, SNS/SQS/EventBridge/SES, S3 and transfer have separate charges. Keep CloudFront disabled until a browser test needs it. Use a single migration task, one test order, and bounded report and alarm tests.
+
+Cleanup: Disable any enabled schedule and CloudFront delivery, stop standalone tasks, and destroy the runtime using its reviewed Terraform destroy plan, including temporary API DNS and all operations resources. Verify ECS/RDS/ALB, migration task, backups and managed secret, endpoints/ENIs, Lambda, Scheduler, alarms/dashboard, notifications and DNS are gone. Check report objects separately in the retained private bucket, recording cost and review date before retaining or obtaining confirmation before deletion. Existing retained foundation and data review remains 2026-11-07. Cleanup NOT VERIFIED — apply pending.
+
 ## Phase 9 browser test gate — 2026-11-03 22:10 IST
 
 23:00 IST close-out: Learner applied 19 destroys. AWS verified zero ECS services/running/pending tasks, zero RDS instances/snapshots/automated backups, zero active RDS-managed secrets, zero ALBs/target groups, no app security group ENIs, no Phase 9 log groups, and migration STOPPED/exit 0. CloudFront Deployed/disabled. Public API origin lookup returned only zone authority, with no CNAME answer. Runtime cleanup VERIFIED. Overall PARTIAL due to intentional retained foundation and data. Product bucket holds three private objects totaling 610,958 bytes, including a new 258,917-byte upload during the browser test. Retain pending explicit deletion decision, review 2026-11-07. Incremental storage about USD 0.000007/month at recorded S3 Standard rate, excluding requests and transfer. CORS remains managed with no direct idle fee. Browser order reached Ready to ship. Upload persistence verified in S3; browser rendering was not independently observed.

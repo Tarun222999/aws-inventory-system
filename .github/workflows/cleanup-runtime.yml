@@ -1,0 +1,90 @@
+name: Cleanup learning runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_disposable_database:
+        description: Delete the disposable runtime DB and all its test data without a final snapshot; preserve foundation, images, private objects and state
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-runtime
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Remove and verify disposable runtime
+    environment: learning-runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Validate cleanup authorization
+        shell: bash
+        env:
+          CONFIRM_DISPOSABLE_DATABASE: ${{ inputs.confirm_disposable_database }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$CONFIRM_DISPOSABLE_DATABASE" = "true"
+
+      - name: Check out cleanup configuration
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.22.2"
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.16.4"
+          terraform_wrapper: false
+
+      - name: Sign in with scoped runtime deployment role
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::992382645171:role/order-platform-github-runtime-deploy
+          aws-region: ap-south-1
+          allowed-account-ids: "992382645171"
+          role-duration-seconds: 3600
+          role-session-name: tf-cleanup-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+          retry-max-attempts: 2
+          action-timeout-s: 60
+
+      - name: Initialize runtime state
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+        run: |
+          set -euo pipefail
+          terraform -chdir=infrastructure/terraform/runtime init \
+            -input=false -lockfile=readonly -no-color
+
+      - name: Stop compute, validate destroy plan, remove runtime and verify absence
+        timeout-minutes: 30
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONFIRM_DISPOSABLE_DATABASE: ${{ inputs.confirm_disposable_database }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+          node scripts/runtime-cleanup.mjs

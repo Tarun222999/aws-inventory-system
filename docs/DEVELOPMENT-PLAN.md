@@ -449,6 +449,20 @@ infrastructure/
 
 ## Phase 10 — CI/CD and production review
 
+### Agreed delivery boundary — November 27, 2026
+
+GitHub Actions owns the full delivery path: select the verified ECR digest,
+generate a protected Terraform runtime plan, pause for explicit approval,
+apply that exact plan with service tasks at zero, run and verify migrations,
+start services through Terraform, then verify application health. Terraform
+remains the owner of task definitions, image digest and desired counts; do
+not introduce a competing direct-ECS release mechanism. Prepare automated
+runtime cleanup and emergency recovery before the first paid deployment.
+Delivery IAM/OIDC bootstrapping stays human-reviewed in the delivery Terraform
+root; the runtime workflow cannot administer its own deployment identity or
+change retained foundation/data roots. Replace the earlier proposed manually
+applied runtime bootstrap with this approach. Existing CI/ECR work is retained.
+
 ### Build
 
 - Build and test application images in GitHub Actions.
