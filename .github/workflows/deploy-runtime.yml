@@ -1,0 +1,526 @@
+name: Deploy learning runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: Published ECR image digest, including sha256
+        required: true
+        type: string
+
+      expected_sha:
+        description: Full source commit of the published Image
+        required: true
+        type: string
+
+      plan_only:
+        description: Generate the plan without applying it
+        required: true
+        default: true
+        type: boolean
+
+      confirm_disposable_database:
+        description: Authorize failure cleanup to delete this disposable runtime DB and all its test data without a final snapshot
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-runtime
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      id-token: write
+
+    outputs:
+      plan_sha256: ${{ steps.review_plan.outputs.plan_sha256 }}
+      plan_artifact_id: ${{ steps.upload_plan.outputs.artifact-id }}
+
+    steps:
+      - name: Validate deployment request
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          PLAN_ONLY: ${{ inputs.plan_only }}
+          CONFIRM_DISPOSABLE_DATABASE: ${{ inputs.confirm_disposable_database }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if test "$PLAN_ONLY" != "true"; then
+            test "$CONFIRM_DISPOSABLE_DATABASE" = "true"
+          fi
+          echo "Deployment request validated."
+
+      - name: Checkout deployment configuration
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.16.4"
+          terraform_wrapper: false
+
+      - name: Sign in with the planning role
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::992382645171:role/order-platform-github-runtime-plan
+          aws-region: ap-south-1
+          allowed-account-ids: "992382645171"
+          role-duration-seconds: 900
+          role-session-name: tf-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+          retry-max-attempts: 2
+          action-timeout-s: 60
+
+      - name: Verify published image
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+
+          image=$(aws ecr describe-images \
+            --region ap-south-1 \
+            --registry-id 992382645171 \
+            --repository-name order-platform-phase4-api \
+            --image-ids "imageDigest=$IMAGE_DIGEST" \
+            --query 'imageDetails[0]' \
+            --output json)
+
+          jq -e \
+            --arg digest "$IMAGE_DIGEST" \
+            --arg tag "sha-$EXPECTED_SHA" \
+            '.imageDigest == $digest and
+             ((.imageTags // []) | index($tag) != null)' \
+            <<< "$image" > /dev/null
+
+          echo "Published image digest and commit tag verified."
+
+      - name: Initialize runtime Terraform
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+        run: |
+          set -euo pipefail
+          terraform -chdir=infrastructure/terraform/runtime init \
+            -input=false \
+            -lockfile=readonly \
+            -no-color
+
+      - name: Generate runtime plan
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PLAN_TOKEN }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+          terraform -chdir=infrastructure/terraform/runtime plan \
+            -input=false \
+            -lock-timeout=60s \
+            -no-color \
+            -var="app_image_digest=$IMAGE_DIGEST" \
+            -var="service_desired_count=0" \
+            -var="enable_operations=false" \
+            -var="enable_report_schedule=false" \
+            -out="$RUNNER_TEMP/runtime.tfplan"
+
+      - name: Set up Node for plan checks
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.22.2"
+
+      - name: Summarize runtime plan
+        id: review_plan
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          plan_json="$RUNNER_TEMP/runtime-plan.json"
+
+          terraform -chdir=infrastructure/terraform/runtime show \
+            -json "$RUNNER_TEMP/runtime.tfplan" > "$plan_json"
+
+          node scripts/validate-runtime-plan.mjs "$plan_json"
+
+          plan_sha256=$(sha256sum "$RUNNER_TEMP/runtime.tfplan" |
+            cut -d ' ' -f 1)
+
+          {
+            echo "### Runtime deployment plan"
+            echo "- Workflow commit: $GITHUB_SHA"
+            echo "- Image source commit: $EXPECTED_SHA"
+            echo "- Image digest: $IMAGE_DIGEST"
+            echo "- Plan SHA256: $plan_sha256"
+            echo ""
+            echo "| Resource | Actions |"
+            echo "| --- | --- |"
+
+            jq -r '
+              .resource_changes[]?
+              | select(.mode == "managed")
+              | [.address, (.change.actions | join(", "))]
+              | "| " + join(" | ") + " |"
+            ' "$plan_json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "plan_sha256=$plan_sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Encrypt reviewed plan
+        shell: bash
+        env:
+          TF_PLAN_ENCRYPTION_KEY: ${{ secrets.TF_PLAN_ENCRYPTION_KEY }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          PLAN_SHA256: ${{ steps.review_plan.outputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+
+          node scripts/terraform-plan-crypto.mjs encrypt \
+            "$RUNNER_TEMP/runtime.tfplan" \
+            "$RUNNER_TEMP/runtime.tfplan.enc"
+
+      - name: Upload protected runtime plan
+        id: upload_plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/runtime.tfplan.enc
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  deploy:
+    name: Deploy approved runtime
+    needs: plan
+    if: ${{ !inputs.plan_only }}
+    environment: learning-runtime
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+
+    steps:
+      - name: Validate approved plan reference
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ needs.plan.outputs.plan_artifact_id }}
+          PLAN_SHA256: ${{ needs.plan.outputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          [[ "$PLAN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+
+      - name: Download protected runtime plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.plan.outputs.plan_artifact_id }}
+          path: ${{ runner.temp }}/protected-plan
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          digest-mismatch: error
+
+      - name: Check out approved deployment configuration
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node for plan verification
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.22.2"
+
+      - name: Decrypt and verify approved plan
+        shell: bash
+        env:
+          TF_PLAN_ENCRYPTION_KEY: ${{ secrets.TF_PLAN_ENCRYPTION_KEY }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          PLAN_SHA256: ${{ needs.plan.outputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+
+          node scripts/terraform-plan-crypto.mjs decrypt \
+            "$RUNNER_TEMP/protected-plan/runtime.tfplan.enc" \
+            "$RUNNER_TEMP/runtime.tfplan"
+
+      - name: Sign in with the deployment role
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::992382645171:role/order-platform-github-runtime-deploy
+          aws-region: ap-south-1
+          allowed-account-ids: "992382645171"
+          role-duration-seconds: 3600
+          role-session-name: tf-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+          retry-max-attempts: 2
+          action-timeout-s: 60
+
+      - name: Install Terraform for approved deployment
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.16.4"
+          terraform_wrapper: false
+
+      - name: Initialize approved runtime configuration
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+        run: |
+          set -euo pipefail
+
+          terraform -chdir=infrastructure/terraform/runtime init \
+            -input=false \
+            -lockfile=readonly \
+            -no-color
+
+      - name: Validate approved runtime plan contents
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          APPROVED_PLAN_SHA256: ${{ needs.plan.outputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          printf '%s  %s\n' "$APPROVED_PLAN_SHA256" "$RUNNER_TEMP/runtime.tfplan" |
+            sha256sum --check --status
+
+          plan_json="$RUNNER_TEMP/approved-runtime-plan.json"
+          terraform -chdir=infrastructure/terraform/runtime show \
+            -json "$RUNNER_TEMP/runtime.tfplan" > "$plan_json"
+
+          node scripts/validate-runtime-plan.mjs "$plan_json"
+
+      - name: Apply approved runtime plan
+        id: bootstrap_apply
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+          terraform -chdir=infrastructure/terraform/runtime apply \
+            -input=false \
+            -lock-timeout=60s \
+            -no-color \
+            "$RUNNER_TEMP/runtime.tfplan"
+
+      - name: Verify applied task definition revisions
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+          TF_IN_AUTOMATION: "true"
+        run: |
+          set -euo pipefail
+          umask 077
+
+          state_json="$RUNNER_TEMP/applied-runtime-state.json"
+          terraform -chdir=infrastructure/terraform/runtime show \
+            -json > "$state_json"
+
+          node scripts/verify-runtime-tasks.mjs "$state_json"
+
+      - name: Verify RDS secret ownership metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/runtime-migration.mjs verify-secret \
+            "$RUNNER_TEMP/applied-runtime-state.json"
+
+      - name: Run database migrations
+        id: run_migrations
+        timeout-minutes: 12
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          {
+            echo "### Database migration task"
+            echo "- Cluster: order-platform-phase4-cluster (ap-south-1)"
+            echo "- Task startedBy: p10m-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          node scripts/runtime-migration.mjs run \
+            "$RUNNER_TEMP/applied-runtime-state.json" \
+            "$RUNNER_TEMP/migration-task.json"
+
+      - name: Stop and verify this run's migration tasks
+        id: cleanup_migrations
+        if: ${{ always() && steps.run_migrations.outcome != '' && steps.run_migrations.outcome != 'skipped' }}
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if test -f "$RUNNER_TEMP/migration-task.json"; then
+            node scripts/runtime-migration.mjs cleanup \
+              "$RUNNER_TEMP/applied-runtime-state.json" \
+              "$RUNNER_TEMP/migration-task.json"
+          else
+            echo "No migration launch intent was recorded."
+          fi
+
+      - name: Plan application service activation
+        id: activation_plan
+        if: ${{ success() && steps.run_migrations.outcome == 'success' && steps.cleanup_migrations.outcome == 'success' }}
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PLAN_TOKEN }}
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+          terraform -chdir=infrastructure/terraform/runtime plan \
+            -input=false \
+            -lock-timeout=60s \
+            -no-color \
+            -var="app_image_digest=$IMAGE_DIGEST" \
+            -var="service_desired_count=1" \
+            -var="enable_operations=false" \
+            -var="enable_report_schedule=false" \
+            -out="$RUNNER_TEMP/activation.tfplan"
+
+      - name: Validate service activation plan
+        id: activation_review
+        if: ${{ success() && steps.activation_plan.outcome == 'success' }}
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          terraform -chdir=infrastructure/terraform/runtime show \
+            -json "$RUNNER_TEMP/activation.tfplan" \
+            > "$RUNNER_TEMP/activation-plan.json"
+
+          node scripts/validate-runtime-activation.mjs \
+            "$RUNNER_TEMP/activation-plan.json" \
+            "$RUNNER_TEMP/applied-runtime-state.json"
+
+          plan_sha256=$(sha256sum "$RUNNER_TEMP/activation.tfplan" |
+            cut -d ' ' -f 1)
+          echo "plan_sha256=$plan_sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Apply validated service activation plan
+        if: ${{ success() && steps.activation_review.outcome == 'success' }}
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACTIVATION_PLAN_SHA256: ${{ steps.activation_review.outputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          [[ "$ACTIVATION_PLAN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+
+          printf '%s  %s\n' "$ACTIVATION_PLAN_SHA256" "$RUNNER_TEMP/activation.tfplan" |
+            sha256sum --check --status
+
+          terraform -chdir=infrastructure/terraform/runtime apply \
+            -input=false \
+            -lock-timeout=60s \
+            -no-color \
+            "$RUNNER_TEMP/activation.tfplan"
+
+          echo "Applied desired count 1 for API, worker and publisher; health verification remains pending." \
+            >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify backend health and order processing
+        timeout-minutes: 15
+        shell: bash
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          terraform -chdir=infrastructure/terraform/runtime show \
+            -json > "$RUNNER_TEMP/active-runtime-state.json"
+
+          node scripts/runtime-health.mjs "$RUNNER_TEMP/active-runtime-state.json"
+
+          {
+            echo "### Backend health: VERIFIED"
+            echo "Three stable services, pinned task images/network, healthy ALB/API and completed order processing."
+            echo "Frontend delivery is still pending."
+            echo "Billable runtime is still active. Run Cleanup learning runtime before ending the approved session."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Renew deployment credentials for failure recovery
+        id: recovery_credentials
+        if: ${{ always() && (failure() || cancelled()) && inputs.confirm_disposable_database && steps.bootstrap_apply.outcome != '' && steps.bootstrap_apply.outcome != 'skipped' }}
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::992382645171:role/order-platform-github-runtime-deploy
+          aws-region: ap-south-1
+          allowed-account-ids: "992382645171"
+          role-duration-seconds: 3600
+          role-session-name: tf-recover-${{ github.run_id }}-${{ github.run_attempt }}
+          unset-current-credentials: true
+          retry-max-attempts: 2
+          action-timeout-s: 60
+
+      - name: Clean up failed or cancelled runtime deployment
+        id: full_cleanup
+        if: ${{ always() && steps.recovery_credentials.outcome == 'success' }}
+        timeout-minutes: 30
+        shell: bash
+        env:
+          TF_IN_AUTOMATION: "true"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONFIRM_DISPOSABLE_DATABASE: ${{ inputs.confirm_disposable_database }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+          node scripts/runtime-cleanup.mjs
+
+      - name: Report incomplete failure recovery
+        if: ${{ always() && (failure() || cancelled()) && steps.bootstrap_apply.outcome != '' && steps.bootstrap_apply.outcome != 'skipped' && steps.full_cleanup.outcome != 'success' }}
+        shell: bash
+        run: |
+          {
+            echo "### Runtime cleanup: NOT VERIFIED"
+            echo "Automatic recovery did not complete. Billing may continue."
+            echo "Run Cleanup learning runtime from main with disposable-database deletion authorization, then review its verification summary."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -42,8 +42,4 @@ resource "aws_ecs_task_definition" "publisher" {
     )
   ])
 
-  depends_on = [
-    aws_iam_role_policy.runtime_db_secret,
-    aws_iam_role_policy.publish_order_events
-  ]
 }

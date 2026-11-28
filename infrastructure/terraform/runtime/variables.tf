@@ -20,6 +20,11 @@ variable "owner" {
 variable "app_image_digest" {
   description = "Exact ECR image digest used by application containers"
   type        = string
+
+  validation {
+    condition     = can(regex("^sha256:[0-9a-f]{64}$", var.app_image_digest))
+    error_message = "Supply the exact published sha256 image digest, not a tag."
+  }
 }
 
 variable "service_desired_count" {

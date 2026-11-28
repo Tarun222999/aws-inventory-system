@@ -65,6 +65,13 @@ jobs:
       - name: Run backend and frontend unit tests
         run: npm run test:unit
 
+      - name: Test deployment plan protections
+        run: >-
+          node --test scripts/terraform-plan-crypto.test.mjs
+          scripts/validate-runtime-plan.test.mjs scripts/verify-runtime-tasks.test.mjs
+          scripts/runtime-migration.test.mjs scripts/validate-runtime-activation.test.mjs
+          scripts/runtime-health.test.mjs scripts/runtime-cleanup.test.mjs
+
   integration:
     name: Database integration tests
     runs-on: ubuntu-24.04

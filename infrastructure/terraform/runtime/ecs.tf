@@ -52,7 +52,6 @@ resource "aws_ecs_task_definition" "api" {
     }
   ])
 
-  depends_on = [aws_iam_role_policy.runtime_db_secret]
 }
 
 
@@ -100,5 +99,4 @@ resource "aws_ecs_task_definition" "worker" {
     }
   ])
 
-  depends_on = [aws_iam_role_policy.runtime_db_secret]
 }
