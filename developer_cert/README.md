@@ -9,5 +9,7 @@ Use the [official DVA-C03 guide](https://docs.aws.amazon.com/aws-certification/l
 ### Task 1.1 - Develop code for applications that are hosted on AWS
 
 - [Skill 1.1.1 - Identify tightly coupled and loosely coupled systems, and use AWS services to decouple system components](domain-1/skill1.1.1.md)
+- [Skill 1.1.2 - Choose between synchronous and asynchronous patterns](domain-1/skill1.1.2.md)
+- [Skill 1.1.3 - Create and maintain fault-tolerant and resilient applications](domain-1/skill1.1.3.md)
 
 Additional skills will be added in guide order. Answer the questions before expanding the answers; use extended reading to clarify gaps.
