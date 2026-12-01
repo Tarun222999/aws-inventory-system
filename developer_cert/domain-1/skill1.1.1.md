@@ -1,189 +1,205 @@
-# Skill 1.1.1 - Describe architectural patterns
+# Skill 1.1.1 - Identify and decouple tightly coupled systems
 
-**Exam guide:** DVA-C02  
-**Domain 1:** Development with AWS Services  
-**Task 1:** Develop code for applications hosted on AWS  
-**Scope:** Event-driven, microservices, monolithic, choreography, orchestration, and fanout.
+**Exam:** AWS Certified Developer - Associate (DVA-C03)<br>
+**Domain 1:** Development with AWS Services<br>
+**Task 1.1:** Develop code for applications that are hosted on AWS.<br>
+**Official skill:** Identify tightly coupled and loosely coupled systems, and use AWS services to decouple system components.
+
+Aligned with the [official DVA-C03 Domain 1 guide](https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain1.html), checked December 1, 2026. This replaces the C02 architectural-patterns sample; the skill number now refers to a different topic.
 
 ## 1. Study material
 
-### Start here: these patterns can coexist
+### A. What does coupling mean?
 
-The terms in this skill answer different questions:
+Coupling describes how much one component depends on another component's implementation, availability, data, or release decisions.
 
-| Question | Relevant patterns |
-| --- | --- |
-| How is application functionality packaged and deployed? | Monolithic, microservices |
-| How does the application react to changes? | Event-driven |
-| Who decides the next step in a business workflow? | Choreography, orchestration |
-| How does one message reach multiple independent consumers? | Fanout |
+**Tight coupling:** dependencies make components change or fail together. **Loose coupling:** components communicate through stable contracts that limit those dependencies.
 
-A microservices application can use events, orchestrate payments, and fan out notifications. A monolith can also publish events. Recognize the requirement before choosing a pattern.
+| Dependency | Order-application example | Consequence |
+| --- | --- | --- |
+| Availability | API waits for email delivery before accepting an order | Email downtime blocks orders |
+| Implementation | Reporting reads another service's private tables | Table changes break reporting |
+| Deployment | Worker requires every publisher payload change immediately | Releases must happen together |
+| Capacity | Requests arrive faster than processing completes | Slow work blocks the request path |
 
-### A. Monolithic architecture
+Ask: **If B fails, must A fail immediately? If B changes, must A change too?** A yes suggests a boundary worth examining.
 
-A monolith deploys its main application functionality as one unit. A **modular monolith** keeps clear internal modules while deploying them together.
+Source: [AWS guidance on loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp02.html).
 
-Example: product, inventory, and order modules live inside one API application. Changing the order module requires deploying that API again.
+### B. Decouple background work with SQS
 
-**Advantages:** simple local development, fewer network boundaries, and easier transactions inside one database. **Trade-offs:** modules share a release cycle, and scaling one feature generally means scaling the whole deployment unit.
-
-A monolith can run as multiple replicas behind a load balancer. It does not mean one server or an application that cannot scale.
-
-### B. Microservices architecture
-
-Microservices divide business capabilities into services that can be deployed independently. For example, catalog and payments could have separate releases and scaling policies.
-
-**Advantages:** independent delivery and scaling. **Trade-offs:** network failures, distributed tracing, API compatibility, and data consistency become harder to manage.
-
-Services typically own their data and expose contracts rather than letting others directly modify their tables. Independent services do not require a separate physical database server each.
-
-Running several containers does not automatically make an application microservices. Look for business boundaries and independent deployment.
-
-**Project connection:** our chosen design is a modular monolith plus a worker. We can learn messaging without splitting every module into a service.
-
-Source: [AWS comparison of monolithic and microservices architectures](https://aws.amazon.com/compare/the-difference-between-monolithic-and-microservices-architecture/).
-
-### C. Event-driven architecture
-
-An **event** records something that happened, such as `OrderPlaced`. A producer publishes it, and interested consumers react, often through a broker or event bus.
+A simplified direct dependency:
 
 ```text
-Order API --> EventBridge --> Notification handler
-                         --> Analytics handler
+Customer --> Order API --> slow background worker
+               customer waits for worker completion
 ```
 
-The producer need not call each consumer directly. New consumers can react without adding another downstream API call to the producer.
-
-**Benefits:** reduced coupling and independent processing. **Trade-offs:** results may become visible later, and tracing a business operation across consumers takes more work.
-
-Consumers must handle the actual delivery contract: duplicates, retries, and ordering depend on the services and configuration. Publishing an event does not make downstream side effects exactly-once.
-
-An **event** says `OrderPlaced`; a **command** requests `ReserveInventory`. The distinction is intent, not whether the payload is JSON or travels through a queue.
-
-Source: [AWS event-driven architecture overview](https://aws.amazon.com/event-driven-architecture/).
-
-### D. Choreography and orchestration
-
-Both coordinate work across components; they differ in where workflow decisions live.
-
-**Choreography:** participants react to events and publish new events. There is no central controller deciding every business step.
+If delayed completion is acceptable, introduce a queue:
 
 ```text
-OrderPlaced --> Inventory reserves stock --> InventoryReserved
-InventoryReserved --> Payment charges customer --> PaymentCompleted
-PaymentCompleted --> Shipping creates shipment
+Customer --> Order API --> SQS --> Background worker
+                |
+                +--> accepted + operation ID
 ```
 
-An event bus transports events; its presence does not by itself make it a workflow orchestrator. Choreography suits independent reactions, but a long chain becomes harder to understand and troubleshoot.
+After SQS accepts the message, the producer need not wait for worker completion. The consumer can resume later, within message retention. Buffering absorbs temporary bursts; it does not provide unlimited processing capacity.
 
-**Orchestration:** a coordinator explicitly decides the sequence, branches, and failure handling. AWS Step Functions is a common choice.
+An acknowledgement must say what actually succeeded: **accepted for processing** differs from **business processing completed**. A client can check an operation-status endpoint afterward.
 
-```text
-Step Functions: reserve stock --> charge payment --> create shipment
-                                     |
-                                  failure
-                                     v
-                               release stock
-```
+The API still depends on successfully submitting work. Handle submission failures rather than claiming acceptance. Monitor queue age and backlog, and scale consumers within downstream limits.
 
-Orchestration makes workflow progress explicit, but the coordinator must evolve when the workflow changes. It can invoke asynchronous work; orchestration does not require synchronous HTTP calls.
+**Project connection:** our SQS-backed worker demonstrates this separation. The diagram simplifies the database/publication boundary; see the outbox discussion below.
 
-A **saga** coordinates local transactions across services. On failure, compensation performs business actions such as releasing stock or refunding payment. This is not one database rollback across all services, and compensation can itself fail. Sagas can use either choreography or orchestration.
+Source: [Amazon SQS overview](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html).
 
-Source: [AWS saga patterns](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-patterns.html).
+### C. Independent recipients: SNS plus separate queues
 
-### E. Fanout
-
-Fanout distributes one published message to multiple independent recipients.
-
-Suppose each order must reach email, analytics, and fraud processing. A common pattern is one SNS topic with a separate SQS queue for each consumer:
+If both email and analytics need each order, use independent subscriptions and queues:
 
 ```text
                          +--> Email queue --> Email worker
-Order API --> SNS topic -+--> Analytics queue --> Analytics worker
-                         +--> Fraud queue --> Fraud worker
+Order publisher --> SNS -+
+                         +--> Analytics queue --> Analytics worker
 ```
 
-Each queue buffers its consumer's work independently. A slow analytics worker does not consume the email worker's copy.
+Each consumer has its own buffered copy and processing pace. An analytics backlog does not consume email's copy.
 
-**Critical distinction:** three workers polling one SQS queue compete for work; that setup does not intentionally deliver every message to all three. Standard queues can also redeliver messages, so consumers still need duplicate handling.
+**Exam trap:** two different consumers polling one queue compete for work; they do not each receive every message. Multiple replicas of the same worker can share one queue. Independent business recipients need fanout when both need a copy.
 
-SNS subscription filters can select which messages reach each subscriber. Fanout does not require every subscriber to receive every publication when filters are configured.
+SNS distributes publications; SQS buffers work for each queue's consumer. These responsibilities complement each other.
 
-Source: [AWS SNS-to-SQS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html).
+Source: [SNS-to-SQS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html).
 
-### Recognizing AWS services in questions
+### D. Event routing with EventBridge
 
-| Requirement | Typical fit |
+An event describes something that happened, such as `OrderPlaced`. EventBridge event bus rules match event contents and route events to targets:
+
+```text
+Order API --> EventBridge bus --> order rule --> Fulfillment queue
+                             --> report rule --> Reporting target
+```
+
+A new reporting consumer can be connected through a rule and target without adding another downstream call to the order API. The publisher depends on the event contract and bus rather than every consumer endpoint.
+
+Choose **SQS** for a work backlog, **SNS** for pub/sub fanout, and **EventBridge** for event routing and integrations. Requirements can justify combinations. An event bus is not interchangeable with a queue's consumer-controlled backlog; use an SQS target when buffering is needed.
+
+Source: [EventBridge event buses](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html).
+
+### E. Stable contracts still matter
+
+A broker reduces transport dependencies, but consumers still depend on message meaning. Renaming required `orderId` to `id` can break an unchanged worker even when SQS delivers successfully.
+
+Practical contract choices:
+
+- Document required fields and their meaning; use schema versions when useful.
+- Prefer compatible changes, such as optional fields, over silently renaming required fields.
+- Let consumers ignore fields they do not need.
+- Expose service-owned interfaces instead of allowing direct edits to private tables.
+
+An event containing only an order ID may require a later API lookup, adding an availability dependency. An appropriate data snapshot can reduce that lookup but introduces freshness and privacy considerations. Choose deliberately.
+
+A monolith can contain well-separated modules. Microservices can remain tightly coupled through shared tables or mandatory synchronous call chains. Containers, Lambda, and API Gateway do not automatically fix application dependencies.
+
+### F. Reliability does not come from a queue alone
+
+**Duplicates:** SQS standard queues can deliver a message more than once. Make processing idempotent: repeating a message should not repeat its business effect. For a database operation, enforce a unique operation ID transactionally with the associated update. An unprotected check followed by a separate update can race.
+
+Source: [SQS at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html).
+
+**Database/message gap:** saving an order and publishing its message are separate writes. A crash between them can leave a saved order without queued work. A transactional outbox saves the order and an outbox record in one database transaction. A publisher later sends committed outbox records and retries unfinished publication. Duplicate publication remains possible, so keep consumer idempotency.
+
+Source: [AWS transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+
+**Backlogs:** delayed work still needs eventual processing. Watch message age, bound retries, and handle poison messages through an intentional failure path. Queue retention limits how long work can wait.
+
+### G. Match decoupling to the requirement
+
+A request for a current product price may require an immediate answer. Putting every read behind a queue would change that requirement. Stable APIs can reduce implementation coupling while synchronous callers still depend on availability and response time.
+
+Skill 1.1.2 covers synchronous versus asynchronous choices in more depth; Skill 1.1.3 covers resilience, retries, and graceful degradation.
+
+### Quick revision
+
+| Scenario clue | Consider |
 | --- | --- |
-| Buffer work until a consumer can process it | SQS |
-| Publish to several independent subscribers | SNS |
-| Route events based on event contents | EventBridge event bus rules |
-| Coordinate steps, decisions, retries, and error paths | Step Functions |
-
-These are starting points, not exclusive rules. Requirements can justify combinations such as EventBridge routing to separate SQS queues.
-
-Reference: [AWS serverless service decision guide](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html).
-
-### What to remember for the exam
-
-- **Deploy together:** think monolith. **Deploy business services independently:** think microservices.
-- **React to a fact:** think event-driven. **Coordinator directs steps:** think orchestration.
-- **Participants react without a central workflow controller:** think choreography.
-- **Each independent consumer needs its own copy:** think fanout, with separate queues when buffering is required.
-- Microservices can still be tightly coupled through synchronous call chains or coordinated releases.
-- More services do not automatically produce better reliability; choose the pattern that meets the stated requirement.
+| Worker downtime blocks acceptance; delayed processing is allowed | SQS between producer and worker |
+| Every independent recipient needs a copy | SNS fanout; separate SQS queues when buffering is needed |
+| Events need content-based routing | EventBridge rules |
+| Payload changes force simultaneous releases | Stable, compatible message contracts |
+| A message is delivered repeatedly | Idempotent processing |
+| Database commit succeeds but publication fails | Transactional outbox or another justified atomic-publication design |
 
 ## 2. Five practice questions
 
-These are original practice scenarios, not actual AWS exam questions. Choose one answer unless instructed otherwise.
+These are original exam-style scenarios. Choose one answer unless instructed otherwise.
 
 ### Question 1
 
-A small team maintains catalog, inventory, and order modules in one API deployment. It runs four identical API tasks behind an ALB. All modules are released together. Which description fits best?
+An order API waits for email delivery before accepting an order. Orders must still be accepted during temporary email-service downtime, and delayed emails are acceptable. Which change best meets the requirement?
 
-A. Microservices, because four tasks run independently  
-B. A modular monolith with multiple replicas  
-C. Choreography, because the load balancer distributes requests  
-D. Fanout, because the ALB sends each request to every task
+A. Increase the email-call timeout
+
+B. Submit email work to SQS and process it with an independent worker
+
+C. Move email to another container but keep the blocking call
+
+D. Retry email calls forever before returning a response
+
 
 ### Question 2
 
-An order workflow must reserve inventory, charge payment, and arrange shipping. The team needs a central view of the current step, explicit retries, and a stock-release action if payment fails. Which approach best matches these requirements?
+Every accepted order must reach email and analytics independently. Either consumer may be offline for several hours, within message retention. Which TWO choices together provide independent buffered delivery? **Choose TWO.**
 
-A. Publish an event and let every service decide the entire workflow independently  
-B. Put all steps on one queue and assume delivery order enforces the business process  
-C. Use Step Functions to orchestrate the workflow and its failure paths  
-D. Use an SNS topic as the workflow state store
+A. Publish each notification to an SNS topic
+
+B. Subscribe a separate SQS queue for each consumer
+
+C. Run both different consumers against one shared SQS queue
+
+D. Use an ALB to broadcast each request to both consumers
+
+E. Remove notifications before consumers process them
+
 
 ### Question 3
 
-Every new order must be processed independently by email and analytics. Either consumer may be offline temporarily and must catch up later. Which two choices together meet this requirement? **Choose TWO.**
+An API publishes `OrderPlaced` to EventBridge. A reporting team needs only events with `detail.region` equal to `ap-south-1`, without changing publisher code. Which approach best fits?
 
-A. Publish order messages to an SNS topic  
-B. Subscribe separate email and analytics SQS queues to the topic  
-C. Run both consumers against one SQS queue so each gets every message  
-D. Have SNS synchronously wait for both consumers to finish the business work  
-E. Delete messages as soon as the publisher sends them, before processing
+A. Add a blocking reporting API call inside the publisher
+
+B. Give reporting direct write access to the order database
+
+C. Add an EventBridge event-pattern rule and configure the reporting target
+
+D. Rebuild the publisher as multiple containers
+
 
 ### Question 4
 
-An order service emits `OrderPlaced`. Inventory reacts and emits `InventoryReserved`. Payments reacts to that event and emits `PaymentCompleted`. No component defines the whole sequence. What coordination pattern is this?
+An API and worker communicate through SQS. The API renames a required field, and the worker fails until both applications are deployed together. What coupling remains?
 
-A. Orchestration  
-B. Monolithic deployment  
-C. Competing consumers  
-D. Choreography
+A. SQS requires producer and consumer to run simultaneously
+
+B. Queue-based applications cannot use JSON
+
+C. Standard queues guarantee exactly-once event delivery
+
+D. An incompatible message contract creates deployment coupling
+
 
 ### Question 5
 
-A modular monolith publishes `OrderPlaced` events to EventBridge. Later, a reporting consumer is added using a new event rule without changing the publisher. Which statement is most accurate?
+A service commits an order to PostgreSQL and crashes before sending its SQS message. The team wants to address this gap while tolerating duplicate publication. Which design is best?
 
-A. Publishing events automatically converts the monolith into microservices  
-B. Monolithic deployment and event-driven communication can coexist  
-C. EventBridge guarantees each reporting side effect happens exactly once  
-D. Event-driven communication requires a Step Functions workflow
+A. Save the order and an outbox record in one transaction, publish committed outbox records later, and make consumers idempotent
+
+B. Send the message first and assume the later database commit succeeds
+
+C. Replace SQS with SNS while keeping the two separate writes unchanged
+
+D. Save the order and outbox record in separate transactions without recovery logic
+
 
 ## 3. Answers and explanations
 
@@ -192,67 +208,67 @@ D. Event-driven communication requires a Step Functions workflow
 
 ### Question 1 - B
 
-The modules share one deployment unit; four running copies are replicas of that unit.
+SQS lets the API submit work without waiting for email completion. The API must confirm submission and return an accurate acceptance result.
 
-- **A:** replica count does not create independently deployable business services.
-- **C:** load balancing is request distribution, not coordination through business events.
-- **D:** an ALB normally routes a request to a selected target; it does not broadcast it to every replica.
+- **A:** preserves the blocking dependency and increases waiting time.
+- **C:** a separate deployment does not remove the blocking call.
+- **D:** endless retries can exhaust API capacity and prevent responses.
 
-### Question 2 - C
+### Question 2 - A and B
 
-Step Functions makes sequencing, workflow progress, retries, and failure handling explicit. Releasing reserved inventory is a compensating business action.
+SNS distributes notifications to separate queues. Each consumer processes its own backlog when available.
 
-- **A:** independent event reactions are choreography and do not meet the requested central workflow model.
-- **B:** a queue provides message transport and buffering; it does not define the complete workflow. Even ordering alone would not implement branches or compensation.
-- **D:** SNS distributes messages; it is not a business workflow state store.
+- **C:** consumers of one queue compete for work; each is not guaranteed its own copy.
+- **D:** an ALB selects a target for a request rather than broadcasting to all consumers.
+- **E:** discarding unfinished work defeats the catch-up requirement.
 
-### Question 3 - A and B
+### Question 3 - C
 
-SNS fans out publications to separate queues. Email and analytics then process their own buffered copies at their own pace.
+An EventBridge rule can match detail fields and route events to a reporting target. The publisher keeps its existing contract.
 
-- **C:** consumers of one queue compete for messages; each consumer is not promised its own copy.
-- **D:** publishing a notification is not synchronous completion of subscriber business work.
-- **E:** deleting before successful processing risks losing unfinished work.
+- **A:** changes publisher code and adds a direct availability dependency.
+- **B:** unnecessary write access does not implement the event-routing requirement.
+- **D:** container boundaries do not implement event filtering or routing.
 
 ### Question 4 - D
 
-Each participant reacts to a predecessor's event and publishes another. Workflow behavior is distributed among participants.
+The queue reduces timing dependencies, but the worker still relies on the payload contract. A compatible transition or supported schema-version strategy avoids mandatory simultaneous releases.
 
-- **A:** orchestration requires a coordinator directing the workflow.
-- **B:** the scenario describes communication, not a shared application deployment unit.
-- **C:** competing consumers share queue work; this example describes a chain of different business reactions.
+- **A:** retained messages can be processed after the producer has stopped.
+- **B:** JSON payloads are supported; the field change is the issue.
+- **C:** standard queues can deliver duplicates, which also does not explain this schema failure.
 
-### Question 5 - B
+### Question 5 - A
 
-Deployment boundaries and communication patterns are separate dimensions. The API can remain a monolith while downstream consumers react to its events.
+The order and publication intent commit together. A publisher can recover unfinished publication; consumers handle repeated messages safely.
 
-- **A:** emitting events does not split internal modules into independently deployable services.
-- **C:** event delivery does not guarantee exactly-once business side effects. Consumers must handle duplicates appropriately.
-- **D:** event-driven applications can use event rules and consumers without a central orchestrator.
+- **B:** a failed commit could leave queued work for a nonexistent order.
+- **C:** changing brokers does not make publication atomic with the database write.
+- **D:** separate transactions preserve a crash window between the writes.
 
 </details>
 
 ## 4. Extended learning
 
-### Selected official reading
-
-Use these to clarify a weak area rather than reading everything before attempting the questions:
+### Official AWS reading
 
 | Resource | Focus |
 | --- | --- |
-| [Monolithic versus microservices](https://aws.amazon.com/compare/the-difference-between-monolithic-and-microservices-architecture/) | Deployment boundaries, scaling, and operational trade-offs |
-| [Event-driven architecture](https://aws.amazon.com/event-driven-architecture/) | Producers, consumers, and decoupling |
-| [Saga patterns](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-patterns.html) | Coordination and compensation across services |
-| [SNS-to-SQS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html) | Independent copies and buffering for subscribers |
-| [Choosing an AWS serverless service](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html) | Mapping queues, pub/sub, event buses, and orchestration to AWS services |
+| [DVA-C03 Domain 1](https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain1.html) | Exact skill and neighboring skill boundaries |
+| [Loosely coupled dependencies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp02.html) | Dependencies and intermediary choices |
+| [SQS overview](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) | Buffering and independent processing |
+| [SNS-to-SQS fanout](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html) | Independent recipients |
+| [EventBridge event buses](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html) | Event patterns, rules, and targets |
+| [Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) | Database/publication consistency |
 
-### Optional paper exercise - no AWS resources required
+### Optional paper exercise
 
-Imagine adding fraud screening to our order platform:
+Draw our order API, database/outbox, queue, and worker. Explain:
 
-1. Draw a flow where fraud screening is an independent observer and does not block order acceptance.
-2. Draw another where payment must wait for a fraud decision, with explicit timeout and rejection paths.
-3. Explain why fanout suits the first requirement and orchestration may suit the second.
-4. Explain what should happen if the same order event arrives twice.
+1. What must succeed before the API acknowledges acceptance?
+2. What happens when the worker is offline?
+3. What happens if the publisher crashes after sending but before recording publication?
+4. How could email and analytics each get an independent buffered copy?
+5. Which payload change would break a consumer, and how could you migrate it compatibly?
 
-This exercise checks whether you can connect the pattern to the business requirement. It does not require splitting our project into microservices or deploying additional infrastructure.
+Use your own words. No AWS deployment is required for this lesson.
