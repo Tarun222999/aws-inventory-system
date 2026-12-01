@@ -247,4 +247,4 @@ A DLQ isolates repeatedly failed work for inspection. Recovery requires identify
 
 Sketch an order operation with a 2-second deadline. Allocate time to validation, dependency attempts, backoff, and response handling. Then explain the behavior for a transient failure, persistent outage, uncertain payment result, and malformed queue message. A small local simulation can use a fake dependency; no AWS resources or real payments are required.
 
-[Previous: Skill 1.1.2](skill1.1.2.md) | [All notes](../README.md)
+[Previous: Skill 1.1.2](skill1.1.2.md) | [Next: Skill 1.1.4](skill1.1.4.md) | [All notes](../README.md)

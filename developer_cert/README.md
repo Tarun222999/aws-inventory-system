@@ -11,5 +11,8 @@ Use the [official DVA-C03 guide](https://docs.aws.amazon.com/aws-certification/l
 - [Skill 1.1.1 - Identify tightly coupled and loosely coupled systems, and use AWS services to decouple system components](domain-1/skill1.1.1.md)
 - [Skill 1.1.2 - Choose between synchronous and asynchronous patterns](domain-1/skill1.1.2.md)
 - [Skill 1.1.3 - Create and maintain fault-tolerant and resilient applications](domain-1/skill1.1.3.md)
+- [Skill 1.1.4 - Create, extend, and maintain APIs](domain-1/skill1.1.4.md)
+- [Skill 1.1.5 - Develop code that interacts with AWS services by using APIs and AWS SDKs](domain-1/skill1.1.5.md)
+- [Skill 1.1.6 - Manage streaming data by using AWS services](domain-1/skill1.1.6.md)
 
 Additional skills will be added in guide order. Answer the questions before expanding the answers; use extended reading to clarify gaps.
