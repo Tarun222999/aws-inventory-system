@@ -22,7 +22,17 @@ Use the [official DVA-C03 guide](https://docs.aws.amazon.com/aws-certification/l
 ### Task 1.2 - Develop code for AWS Lambda
 
 - [Skill 1.2.1 - Give Lambda access to private VPC resources](domain-1/skill1.2.1.md)
+- [Skill 1.2.2 - Configure Lambda functions](domain-1/skill1.2.2.md)
+- [Skill 1.2.3 - Handle Lambda event lifecycles and errors](domain-1/skill1.2.3.md)
+- [Skill 1.2.4 - Integrate Lambda with AWS services](domain-1/skill1.2.4.md)
 
-Task 1.1 has ten skills, numbered 1.1.1 through 1.1.10. Skill 1.2.1 is the eleventh skill overall in Domain 1; there is no Skill 1.1.11.
+### Task 1.3 - Use data stores during application development
 
-Additional skills will be added in guide order. Answer the questions before expanding the answers; use extended reading to clarify gaps.
+- [Skill 1.3.1 - Manage data lifecycles](domain-1/skill1.3.1.md)
+- [Skill 1.3.2 - Choose a data store for the access pattern](domain-1/skill1.3.2.md)
+- [Skill 1.3.3 - Choose an appropriate caching solution](domain-1/skill1.3.3.md)
+- [Skill 1.3.4 - Configure DynamoDB for application access](domain-1/skill1.3.4.md)
+
+Domain 1 has 18 skills: ten in Task 1.1, four in Task 1.2, and four in Task 1.3. All 18 have study notes here; having notes available does not indicate they have been studied. There is no Skill 1.1.11.
+
+Answer each lesson's questions before expanding the answers; use extended reading to clarify gaps. Later domains can be added in guide order.

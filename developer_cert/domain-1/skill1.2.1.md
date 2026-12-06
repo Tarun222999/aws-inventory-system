@@ -237,4 +237,4 @@ Connection demand must fit database capacity. Pooling/proxy options and bounded 
 
 Draw a report Lambda querying our private PostgreSQL database and reading a secret. Label the execution role, Lambda SG, database SG, DNS names, and separate network paths. Explain why a DB security-group fix cannot repair secret AccessDenied, and why public-subnet placement alone does not provide Lambda IPv4 internet access. No resources need to be created.
 
-[Previous: Skill 1.1.10](skill1.1.10.md) | [All notes](../README.md)
+[Previous: Skill 1.1.10](skill1.1.10.md) | [Next: Skill 1.2.2](skill1.2.2.md) | [All notes](../README.md)
