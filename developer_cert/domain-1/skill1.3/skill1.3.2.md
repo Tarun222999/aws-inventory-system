@@ -227,4 +227,4 @@ A cache can fit repeated reads when its correctness/freshness trade-offs are acc
 
 Map orders, images, session records, and cached catalog summaries to stores. For each, state its read/write pattern, source of truth, consistency need, retention, and failure behavior. Do not create additional services.
 
-[Previous: Skill 1.3.1](skill1.3.1.md) | [Next: Skill 1.3.3](skill1.3.3.md) | [All notes](../README.md)
+[Previous: Skill 1.3.1](skill1.3.1.md) | [Next: Skill 1.3.3](skill1.3.3.md) | [All notes](../../README.md)

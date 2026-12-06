@@ -267,4 +267,4 @@ Permissions, connectivity, and addressing are independent checks. Confirm the ro
 
 Use a fake client whose `send` method returns a message ID, then one that throws AccessDenied. Explain how your wrapper should behave and what it may safely log. Next, simulate two list pages and verify your reasoning includes both. No real credentials, SDK calls, queues, or buckets are required.
 
-[Previous: Skill 1.1.4](skill1.1.4.md) | [Next: Skill 1.1.6](skill1.1.6.md) | [All notes](../README.md)
+[Previous: Skill 1.1.4](skill1.1.4.md) | [Next: Skill 1.1.6](skill1.1.6.md) | [All notes](../../README.md)

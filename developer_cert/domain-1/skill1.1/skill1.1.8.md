@@ -226,4 +226,4 @@ Use event metadata to locate the intended object and make processing repeat-safe
 
 Sketch an image-upload event flow and an order-notification fanout. For each, mark permissions, duplicate protection, failure capture, and the business-completion signal. Include one nonmatching event and one output object that must not retrigger processing. No AWS deployment is required.
 
-[Previous: Skill 1.1.7](skill1.1.7.md) | [Next: Skill 1.1.9](skill1.1.9.md) | [All notes](../README.md)
+[Previous: Skill 1.1.7](skill1.1.7.md) | [Next: Skill 1.1.9](skill1.1.9.md) | [All notes](../../README.md)

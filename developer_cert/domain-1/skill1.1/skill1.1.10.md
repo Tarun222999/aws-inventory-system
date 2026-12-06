@@ -226,4 +226,4 @@ IAM permission does not establish a network path. Verify addressing and connecti
 
 Sketch a staff-only draft-description endpoint using a fake model response. Define authorization, allowed input, response validation, timeout behavior, safe logs, and a manual fallback. Do not invoke a real model or create paid resources.
 
-[Previous: Skill 1.1.9](skill1.1.9.md) | [Next: Skill 1.2.1](skill1.2.1.md) | [All notes](../README.md)
+[Previous: Skill 1.1.9](skill1.1.9.md) | [Next: Skill 1.2.1](../skill1.2/skill1.2.1.md) | [All notes](../../README.md)

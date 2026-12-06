@@ -236,4 +236,4 @@ Destination delivery is an authorized operation that can fail and must be monito
 
 Draw an API Gateway order read, a DynamoDB Streams audit reaction, and an SQS worker. For each, label event shape, caller, permissions, success meaning, and retry owner. No AWS calls or deployments are required.
 
-[Previous: Skill 1.2.3](skill1.2.3.md) | [Next: Skill 1.3.1](skill1.3.1.md) | [All notes](../README.md)
+[Previous: Skill 1.2.3](skill1.2.3.md) | [Next: Skill 1.3.1](../skill1.3/skill1.3.1.md) | [All notes](../../README.md)

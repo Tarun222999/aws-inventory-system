@@ -221,4 +221,4 @@ Object Lock provides version-level retention controls for the intended protectio
 
 Design retention rules for disposable reports, product images, and duplicate-processing records. List every copy that could remain after application deletion. Use sample dates only; do not apply policies or delete resources.
 
-[Previous: Skill 1.2.4](skill1.2.4.md) | [Next: Skill 1.3.2](skill1.3.2.md) | [All notes](../README.md)
+[Previous: Skill 1.2.4](../skill1.2/skill1.2.4.md) | [Next: Skill 1.3.2](skill1.3.2.md) | [All notes](../../README.md)

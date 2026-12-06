@@ -266,4 +266,4 @@ A crash between a side effect and checkpoint advancement can replay work. A stab
 
 Draw product-view events flowing to analytics and fraud consumers, plus an S3 archive. Choose where a retained stream and Firehose belong. Then explain a hot-key problem, a failed batch entry, a consumer restart, and a delayed archive. Use paper or local mock records; no AWS resources are required.
 
-[Previous: Skill 1.1.5](skill1.1.5.md) | [Next: Skill 1.1.7](skill1.1.7.md) | [All notes](../README.md)
+[Previous: Skill 1.1.5](skill1.1.5.md) | [Next: Skill 1.1.7](skill1.1.7.md) | [All notes](../../README.md)

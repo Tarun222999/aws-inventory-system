@@ -217,4 +217,4 @@ Origin state and cache state are separate; manage freshness deliberately.
 
 Design cache keys and freshness policies for a public product description, a tenant-specific order list, and an authoritative stock reservation. Explain where caching is acceptable and how misses/outages behave. Do not create a cache or distribution.
 
-[Previous: Skill 1.3.2](skill1.3.2.md) | [Next: Skill 1.3.4](skill1.3.4.md) | [All notes](../README.md)
+[Previous: Skill 1.3.2](skill1.3.2.md) | [Next: Skill 1.3.4](skill1.3.4.md) | [All notes](../../README.md)

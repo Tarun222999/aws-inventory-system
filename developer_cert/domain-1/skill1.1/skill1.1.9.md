@@ -234,4 +234,4 @@ Development assistance and model inference in a deployed application occur at di
 
 Write a short specification for a safe order-message decoder. Ask an available approved assistant for a proposal using fake data, or evaluate a proposal on paper. List three defects a happy-path test could miss. No tool installation, AI subscription, or AWS deployment is required for the exercise.
 
-[Previous: Skill 1.1.8](skill1.1.8.md) | [Next: Skill 1.1.10](skill1.1.10.md) | [All notes](../README.md)
+[Previous: Skill 1.1.8](skill1.1.8.md) | [Next: Skill 1.1.10](skill1.1.10.md) | [All notes](../../README.md)

@@ -236,4 +236,4 @@ Use the representation expected by the selected client/API layer.
 
 Try valid JSON, malformed JSON, null, and an order with a string quantity against the decoder. Then sketch direct SQS and wrapped SNS-to-SQS payloads. Explain the decoding layers without sending messages or creating resources.
 
-[Previous: Skill 1.1.6](skill1.1.6.md) | [Next: Skill 1.1.8](skill1.1.8.md) | [All notes](../README.md)
+[Previous: Skill 1.1.6](skill1.1.6.md) | [Next: Skill 1.1.8](skill1.1.8.md) | [All notes](../../README.md)

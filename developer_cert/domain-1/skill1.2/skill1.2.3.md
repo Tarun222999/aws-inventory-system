@@ -212,4 +212,4 @@ A repeat must recognize or safely preserve the completed effect.
 
 Trace one failed order through direct async Lambda, SQS, and DynamoDB Streams. For each, label the retry owner, terminal condition, failure capture, and duplicate protection. No live invocations or resources are required.
 
-[Previous: Skill 1.2.2](skill1.2.2.md) | [Next: Skill 1.2.4](skill1.2.4.md) | [All notes](../README.md)
+[Previous: Skill 1.2.2](skill1.2.2.md) | [Next: Skill 1.2.4](skill1.2.4.md) | [All notes](../../README.md)

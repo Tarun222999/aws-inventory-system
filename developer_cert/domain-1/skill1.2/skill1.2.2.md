@@ -217,4 +217,4 @@ Version references make upgrades explicit and reviewable.
 
 Choose illustrative configuration for a private report function. Explain its handler, environment variables, timeout budget, expected concurrency, and dependency packaging. Compare a CPU bottleneck with a database bottleneck. Do not create provisioned capacity or invoke live functions.
 
-[Previous: Skill 1.2.1](skill1.2.1.md) | [Next: Skill 1.2.3](skill1.2.3.md) | [All notes](../README.md)
+[Previous: Skill 1.2.1](skill1.2.1.md) | [Next: Skill 1.2.3](skill1.2.3.md) | [All notes](../../README.md)

@@ -243,4 +243,4 @@ An adapter can preserve the public contract, and tests check the behavior client
 
 Write accepted and rejected examples for `POST /orders`. Decide which checks belong in a schema and which need business/database state. Then sketch an adapter from public `quantity` to internal `units`, and show a safe error response for insufficient stock. Use paper or local mock handlers; no AWS deployment is required.
 
-[Previous: Skill 1.1.3](skill1.1.3.md) | [Next: Skill 1.1.5](skill1.1.5.md) | [All notes](../README.md)
+[Previous: Skill 1.1.3](skill1.1.3.md) | [Next: Skill 1.1.5](skill1.1.5.md) | [All notes](../../README.md)

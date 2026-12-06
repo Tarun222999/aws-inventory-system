@@ -227,4 +227,4 @@ Trace the failure at the layer that owns it. Delivery retries and handler-proces
 
 Draw two versions of a report endpoint: one that returns the completed report and another that returns an accepted job ID. Mark the response boundary, durable handoff, status store, and failure paths. Explain what the user sees when processing fails after acceptance. No AWS resources are required.
 
-[Previous: Skill 1.1.1](skill1.1.1.md) | [Next: Skill 1.1.3](skill1.1.3.md) | [All notes](../README.md)
+[Previous: Skill 1.1.1](skill1.1.1.md) | [Next: Skill 1.1.3](skill1.1.3.md) | [All notes](../../README.md)
