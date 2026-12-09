@@ -12,6 +12,8 @@ developer_cert/
     skill1.1/   # skill1.1.1.md through skill1.1.10.md
     skill1.2/   # skill1.2.1.md through skill1.2.4.md
     skill1.3/   # skill1.3.1.md through skill1.3.4.md
+  domain-2/
+    skill2.1/   # skill2.1.1.md through skill2.1.7.md
 ```
 
 ## Domain 1 - Development with AWS Services
@@ -45,4 +47,18 @@ developer_cert/
 
 Domain 1 has 18 skills: ten in Task 1.1, four in Task 1.2, and four in Task 1.3. All 18 have study notes here; having notes available does not indicate they have been studied. There is no Skill 1.1.11.
 
-Answer each lesson's questions before expanding the answers; use extended reading to clarify gaps. Later domains can be added in guide order.
+## Domain 2 - Security
+
+### Task 2.1 - Authentication and authorization for applications and AWS services
+
+- [Skill 2.1.1 - Implement identity federation](domain-2/skill2.1/skill2.1.1.md)
+- [Skill 2.1.2 - Implement access control](domain-2/skill2.1/skill2.1.2.md)
+- [Skill 2.1.3 - Configure programmatic AWS access](domain-2/skill2.1/skill2.1.3.md)
+- [Skill 2.1.4 - Provide time-limited access with signed URLs](domain-2/skill2.1/skill2.1.4.md)
+- [Skill 2.1.5 - Make authenticated AWS service calls](domain-2/skill2.1/skill2.1.5.md)
+- [Skill 2.1.6 - Define IAM principal and resource permissions](domain-2/skill2.1/skill2.1.6.md)
+- [Skill 2.1.7 - Assume an IAM role](domain-2/skill2.1/skill2.1.7.md)
+
+Task 2.1 has seven skills, all available above. Tasks 2.2 and 2.3 have not been added yet.
+
+Answer each lesson's questions before expanding the answers; use extended reading to clarify gaps. Later tasks and domains can be added in guide order.

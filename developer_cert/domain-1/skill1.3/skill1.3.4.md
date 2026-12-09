@@ -247,4 +247,4 @@ The decision and state change must be protected at the write boundary.
 
 Using fake customer orders, design keys for customer history and an alternate order-ID lookup. Identify the Query inputs, one hot-key risk, a pagination case, and a conditional stock update. Explain which reads can be strong. Do not create a table or run live API calls.
 
-[Previous: Skill 1.3.3](skill1.3.3.md) | [All notes](../../README.md)
+[Previous: Skill 1.3.3](skill1.3.3.md) | [Next: Skill 2.1.1](../../domain-2/skill2.1/skill2.1.1.md) | [All notes](../../README.md)
